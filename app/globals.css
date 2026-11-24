@@ -265,3 +265,8 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* Nas compras abertas pelo Palco, vale o cabe?alho compacto do checkout. */
+body:has([data-compra-palco]) > [data-site-chrome] {
+  display: none;
+}

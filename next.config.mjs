@@ -1,4 +1,5 @@
 import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
+import { ROTAS_COMPRA_PALCO } from './lib/palco-checkout.mjs'
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -34,6 +35,13 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'no-referrer' },
         ],
       },
+      ...ROTAS_COMPRA_PALCO.map((source) => ({
+        source,
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+        ],
+      })),
       {
         source: '/vs-gratis/baixar',
         // O endereço traz o token do download da VS grátis: não pode vazar como referrer.

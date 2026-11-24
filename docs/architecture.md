@@ -33,6 +33,14 @@
 5. **Afiliado (sem desconto):** o `POST /api/checkout` aceita `codigo_afiliado` (se vazio, o cookie `tv_ref`). O servidor confere (afiliado `ativo` e comprador diferente do afiliado: mesmo e-mail ou telefone). Código ruim NUNCA bloqueia a compra: segue sem afiliado, grava o evento `codigo_recusado_*` e devolve `aviso_afiliado`. Código bom vai em `metadata.afiliado` do Mercado Pago e grava o evento `checkout_iniciado`. A comissão nasce em `registrarCompraNoBanco` (webhook E `/api/conta/criar`), que repete a conferência; ver "Afiliados (Fase 4)".
 6. **Reembolso tira o acesso:** `refunded`, `charged_back` e `in_mediation` viram `status = 'revertido'` em `resumirPagamento` (com `estadoCompra`) e o webhook muda `compras.status` para `reembolsado`, `contestado` ou `em_mediacao`; `temCompra` exige `'pago'`, então o acesso cai. `approved` de novo (mediação a favor da loja) volta para `pago`. Nenhum evento de compra vai à Meta. `rejected` e `cancelled` seguem `failed`.
 
+## Páginas do Palco
+
+- `/palco/assinar` oferece mensal e anual. `/palco/vs` vende o acervo vitalício para uso no Palco. O navegador consulta `GET /api/planos` no Worker do Palco e tem preços de reserva.
+- `NEXT_PUBLIC_PALCO_API` é variável pública de build (padrão `https://palco-api.trilhaviva.org`). O Worker precisa permitir os GET e POST JSON da origem do site e criar o checkout e receber o webhook do Mercado Pago.
+- O programa abre as páginas com `?t=`. Um script no HTML tira o ticket da URL com `history.replaceState` antes da hidratação. O navegador guarda o valor só em memória e o envia no JSON de `POST /api/assinatura/checkout` para o Worker do Palco. As rotas de compra e retorno usam `noindex`, `no-referrer` e ficam fora das rotinas de rastreamento.
+- O `wrangler.jsonc` desliga os logs automáticos de invocação do Worker do site, pois eles podem registrar a URL antes de o navegador limpar o ticket. Conferir também as exportações de logs da conta antes de publicar.
+- `/palco/assinar/obrigado` mostra o estado informado no retorno do Mercado Pago. A liberação depende da confirmação pelo Worker do Palco.
+
 ## Fatos que não podem ser esquecidos
 - **10 ms de CPU por visita** (plano grátis da Cloudflare). Coisa pesada no carregamento de módulo derruba a página com o Erro 1102, de forma intermitente. Nas telas dinâmicas: consultas enxutas, sempre com `LIMIT`, paginação, nada de listas enormes no servidor. `localeCompare` é caro: reaproveite um `Intl.Collator`. Quase todo o site é estático de propósito, e `/acervo` é a exceção dinâmica.
 - Não mexa em `incrementalCache` / `enableCacheInterception` do `open-next.config.ts`.

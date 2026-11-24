@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useEffect } from 'react'
+import { rotaCompraPalco } from '@/lib/palco-checkout.mjs'
 import {
   COOKIE_ORIGEM,
   DIAS_ORIGEM,
@@ -26,6 +27,7 @@ export default function Origem() {
   const pathname = usePathname()
 
   useEffect(() => {
+    if (rotaCompraPalco(pathname)) return
     try {
       const achada = origemDoEndereco(window.location.search)
       if (!achada) return
