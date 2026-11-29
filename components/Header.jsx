@@ -69,6 +69,9 @@ export default function Header({ palco = 'em-breve' }) {
   const comPacote = usuario === 'com-pacote'
   const mostraCTA = !comPacote && !dentro(pathname, SEM_BOTAO_DE_COMPRA)
   const mostraEntrar = !logado && !dentro(pathname, ROTAS_DE_ENTRADA)
+  // /vs-gratis (funil do Instagram, 29/11): no celular a única ação é pedir a VS;
+  // o botão vermelho levava à compra antes de a pessoa deixar o contato.
+  const mostraCTACelular = mostraCTA && pathname !== '/vs-gratis'
   const fechar = () => setAberto(false)
 
   // Fecha o menu ao trocar de página, com Escape, e trava a rolagem enquanto aberto.
@@ -153,7 +156,7 @@ export default function Header({ palco = 'em-breve' }) {
 
               {/* celular: botão compacto + menu */}
               <div className="ml-auto flex items-center gap-2 nav:hidden">
-                {mostraCTA && (
+                {mostraCTACelular && (
                   <Botao variante="compra" tamanho="sm" href="/assinar" data-cta-compra="" className="px-3.5 text-[14px]">
                     {TEXTO_COMPRA}
                   </Botao>
