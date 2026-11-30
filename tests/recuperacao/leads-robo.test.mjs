@@ -304,6 +304,30 @@ test('status da Meta (entregue, lida) chega à mensagem do lead sem regredir', a
   assert.equal(status(), 'read')
 })
 
+test('falha 131026 que chega depois pelo webhook para o WhatsApp do lead; 131049 não para', async () => {
+  const s = montar()
+  s.lead(1, { etapaWa: 1, inicio: C0, proximoWa: soma(C0, 3 * DIA) })
+  s.lead(2, { etapaWa: 1, inicio: C0, proximoWa: soma(C0, 3 * DIA) })
+  s.b.exec(`INSERT INTO leads_whatsapp (lead_id, etapa, modelo, wa_msg_id, wa_status) VALUES
+    (1, 1, 'lead_vs_1', 'wamid.F1', 'sent'), (2, 1, 'lead_vs_1', 'wamid.F2', 'sent')`)
+  const corpo = JSON.stringify({ entry: [{ changes: [{ field: 'messages', value: { metadata: { phone_number_id: '123' },
+    statuses: [{ id: 'wamid.F1', status: 'failed', timestamp: '1788000000', errors: [{ code: 131026 }] },
+      { id: 'wamid.F2', status: 'failed', timestamp: '1788000000', errors: [{ code: 131049 }] }] } }] }] })
+  const r = await atenderWebhook(new Request('https://robo.example/whatsapp', { method: 'POST', body: corpo,
+    headers: { 'X-Hub-Signature-256': 'sha256=' + createHmac('sha256', 'segredo-app').update(corpo).digest('hex') } }), s.env,
+  { fetchImpl: s.fetchImpl, logger: mudo })
+  assert.equal(r.status, 200)
+  const parado = s.ler(1)
+  assert.equal(parado.whatsapp_motivo, 'falhou')
+  assert.ok(parado.whatsapp_encerrado_em)
+  assert.equal(parado.proximo_whatsapp_em, null)
+  const segue = s.ler(2)
+  assert.equal(segue.whatsapp_encerrado_em, null)
+  assert.equal(segue.proximo_whatsapp_em, soma(C0, 3 * DIA))
+  await s.rodar(soma(C0, 3 * DIA).replace(' ', 'T') + 'Z')
+  assert.deepEqual(s.meta.map((m) => m.to), ['5527999999999']) // só o lead 2 recebe a 2ª
+})
+
 test('"enviar agora" só adianta a data: nada sai na requisição e o robô manda na rodada seguinte', async () => {
   const s = montar()
   s.lead(1, { etapaWa: 1, inicio: C0, proximoWa: '2026-12-30 14:30:00', etapaEmail: 2, proximoEmail: '2026-12-30 14:30:00' })

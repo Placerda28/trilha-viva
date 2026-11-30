@@ -61,6 +61,13 @@ async function atualizarStatus(db, aviso) {
       await deLead(() => db.prepare(`
         UPDATE leads_whatsapp SET wa_status = 'failed', wa_erro = ?, wa_status_em = ?
          WHERE wa_msg_id = ? AND COALESCE(wa_status, 'sent') = 'sent'`).bind(codigo == null ? null : String(codigo), em, id).run())
+      // 131026 = o número não recebe: para o WhatsApp do lead (o e-mail segue). O 131049 (limite de
+      // marketing da Meta) passa sozinho, então a sequência continua.
+      if (Number(codigo) === 131026) {
+        await deLead(() => db.prepare(`
+          UPDATE leads SET whatsapp_encerrado_em = ?, whatsapp_motivo = 'falhou', proximo_whatsapp_em = NULL
+           WHERE id = (SELECT lead_id FROM leads_whatsapp WHERE wa_msg_id = ?) AND whatsapp_encerrado_em IS NULL`).bind(em, id).run())
+      }
     }
     return
   }
