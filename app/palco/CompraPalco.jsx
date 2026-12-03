@@ -5,7 +5,7 @@ import { destinoMercadoPago, montarPedidoPalco, precosPalco } from '@/lib/palco-
 import { priceBRL } from '@/lib/site'
 import styles from './compra.module.css'
 
-const api = (process.env.NEXT_PUBLIC_PALCO_API || 'https://palco-api.trilhaviva.org').replace(/\/+$/, '')
+const api = (process.env.NEXT_PUBLIC_PALCO_API || 'https://palco.trilha-viva.workers.dev').replace(/\/+$/, '')
 const moeda = (centavos) => priceBRL(centavos / 100)
 
 export default function CompraPalco({ acervo = false }) {

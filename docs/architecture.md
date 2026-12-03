@@ -36,7 +36,7 @@
 ## Páginas do Palco
 
 - `/palco/assinar` oferece mensal e anual. `/palco/vs` vende o acervo vitalício para uso no Palco. O navegador consulta `GET /api/planos` no Worker do Palco e tem preços de reserva.
-- `NEXT_PUBLIC_PALCO_API` é variável pública de build (padrão `https://palco-api.trilhaviva.org`). O Worker precisa permitir os GET e POST JSON da origem do site e criar o checkout e receber o webhook do Mercado Pago.
+- `NEXT_PUBLIC_PALCO_API` é variável pública de build (padrão `https://palco.trilha-viva.workers.dev`). O Worker precisa permitir os GET e POST JSON da origem do site e criar o checkout e receber o webhook do Mercado Pago.
 - O programa abre as páginas com `?t=`. Um script no HTML tira o ticket da URL com `history.replaceState` antes da hidratação. O navegador guarda o valor só em memória e o envia no JSON de `POST /api/assinatura/checkout` para o Worker do Palco. As rotas de compra e retorno usam `noindex`, `no-referrer` e ficam fora das rotinas de rastreamento.
 - O `wrangler.jsonc` desliga os logs automáticos de invocação do Worker do site, pois eles podem registrar a URL antes de o navegador limpar o ticket. Conferir também as exportações de logs da conta antes de publicar.
 - `/palco/assinar/obrigado` mostra o estado informado no retorno do Mercado Pago. A liberação depende da confirmação pelo Worker do Palco.

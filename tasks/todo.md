@@ -6,7 +6,7 @@ Os itens marcados "conferir" vieram de frentes antigas e podem já ter sido reso
 
 ## Checkout do Palco no site (24/11/2026)
 
-- [ ] Paulo: confirmar o endereço público do Worker. Se for diferente de `https://palco-api.trilhaviva.org`, ajustar `NEXT_PUBLIC_PALCO_API` nas variáveis de build da Cloudflare.
+- [ ] Paulo: confirmar o endereço público do Worker. Se for diferente de `https://palco.trilha-viva.workers.dev`, ajustar `NEXT_PUBLIC_PALCO_API` nas variáveis de build da Cloudflare.
 - [ ] Paulo: conferir com o programa e o Worker se os links abrem com ticket, se o Worker aceita chamadas do site (incluindo a verificação CORS do POST) e se o Mercado Pago retorna para `/palco/assinar/obrigado`.
 - [ ] Paulo: antes de publicar, confirmar que a configuração do site desativa os logs de invocação e que as exportações de logs da conta não guardam a query das rotas de compra. No Worker do Palco, preservar o sigilo do corpo do POST.
 - [ ] Paulo: validar em ambiente de teste mensal, anual e acervo, incluindo ticket expirado, Pix pendente, recusa, aprovação e liberação no Palco. Autorizar a publicação após essa validação.
