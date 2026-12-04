@@ -89,7 +89,7 @@ test('cron avança 1→8: +3, +5 e +7 dias do consentimento, depois 30 dias depo
     assert.ok(m.text.includes(url.href))
   }
   assert.match(s.mensagens[0].text, /Se perdeu o link, peça de novo/)
-  assert.match(s.mensagens[1].text, /clique e guia/)
+  assert.match(s.mensagens[1].text, /clique e a guia/)
   assert.match(s.mensagens[2].text, /R\$ 89,90/)
   assert.match(s.mensagens[2].text, /R\$ 899,00/)
   assert.match(s.mensagens[2].text, /assinar\?utm_source=email&utm_medium=lead&utm_campaign=vs-gratis-3/)
