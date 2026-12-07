@@ -2,7 +2,7 @@ import { Botao, EmBreve, Icone } from '@/components/ds'
 import { LogoMark } from '@/components/Logo'
 import { PALCO_PRECO_MENSAL, textoLancamento } from '@/lib/palco'
 import ListaEspera from './ListaEspera'
-import { ALT_PRINT, IMAGEM_PALCO } from './dados'
+import { ALT_PRINT, IMAGEM_TOPO } from './dados'
 
 // Topo escuro da vitrine /palco (MUDANÇAS §9). O cabeçalho escuro é o do layout
 // (Header.jsx, tema por rota). "Em breve" mostra a lista de espera no lugar do
@@ -51,10 +51,25 @@ export default function TopoPalco({ emBreve }) {
         </div>
 
         <figure className="m-0 flex flex-col gap-2.5">
-          <div className="aspect-[1908/980] overflow-hidden border border-dark-frame bg-ink">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMAGEM_PALCO} alt={ALT_PRINT} width="1908" height="980" decoding="async" fetchPriority="high" className="block h-full w-full object-cover" />
-          </div>
+          {/* No celular (até 639 px) entra a versão 4:5, com o notebook maior. */}
+          <picture>
+            <source
+              media="(max-width: 639px)"
+              srcSet={IMAGEM_TOPO.celular.src}
+              width={IMAGEM_TOPO.celular.w}
+              height={IMAGEM_TOPO.celular.h}
+            />
+            { }
+            <img
+              src={IMAGEM_TOPO.computador.src}
+              alt={ALT_PRINT}
+              width={IMAGEM_TOPO.computador.w}
+              height={IMAGEM_TOPO.computador.h}
+              decoding="async"
+              fetchPriority="high"
+              className="block h-auto w-full bg-ink"
+            />
+          </picture>
           <figcaption className="text-[14px] text-dark-text-3">
             Tela Ao Vivo: as músicas do setlist no alto, a música por partes no meio, a mesa e o pad embaixo.
           </figcaption>

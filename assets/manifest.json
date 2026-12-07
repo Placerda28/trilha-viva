@@ -33,5 +33,45 @@
     "sha256": "b5bf9050b9fc385a5cd41b5ee4d8b91100299c98eedb0c74814d5b2d75e3f087",
     "bytes": 200826,
     "parts": 34
+  },
+  "palco-pacote-palco.webp": {
+    "sha256": "7e6c59f220e5970f83a8fb2733e764e9826bd90bab4165066160f6c2568f47f4",
+    "bytes": 36226,
+    "parts": 7
+  },
+  "palco-pacote-site.webp": {
+    "sha256": "3bcca8d11702c3307baae213a791d5cda65c87a5e94efe71f161e34038a03cdd",
+    "bytes": 43288,
+    "parts": 8
+  },
+  "palco-recurso-clique-guia.webp": {
+    "sha256": "f70e81f9d7549124dcda49e8873d9ff4decb15b333a16a8bab62a70ea4fd7c07",
+    "bytes": 21414,
+    "parts": 4
+  },
+  "palco-recurso-pad.webp": {
+    "sha256": "390174933d6d7e271f1a92d974e2cff9dcff298f291cbf2449ca2a5c77cebbb1",
+    "bytes": 15462,
+    "parts": 3
+  },
+  "palco-recurso-partes.webp": {
+    "sha256": "c9ab0e214bf18282c26995a198031bbc19a495e6bb23d9998884264e5398753c",
+    "bytes": 26972,
+    "parts": 5
+  },
+  "palco-recurso-setlist.webp": {
+    "sha256": "6a98d1ffd23168f81efed923e7b5549526aad4e2e83d82f17fc72d099a5b5552",
+    "bytes": 39002,
+    "parts": 7
+  },
+  "palco-topo-celular.webp": {
+    "sha256": "3a42bbed23f7ccd2987e90cea25e803b2f13bbbc56f765d86342b47a21a2722f",
+    "bytes": 23592,
+    "parts": 4
+  },
+  "palco-topo-computador.webp": {
+    "sha256": "658cc91535fe8cca6d2067ca5c7d2f540150e9a42ceb88c866cc43325eab3e7d",
+    "bytes": 50602,
+    "parts": 9
   }
 }
