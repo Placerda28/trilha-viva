@@ -72,8 +72,8 @@ function CartaoPalco({ temPacote }) {
         <img
           src="/img/palco-ao-vivo.webp"
           alt=""
-          width="1920"
-          height="1080"
+          width="1908"
+          height="980"
           loading="lazy"
           className="block h-full w-full object-cover"
         />

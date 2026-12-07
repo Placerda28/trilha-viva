@@ -39,7 +39,7 @@ export default function TopoPalco({ emBreve }) {
                 <Icone nome="baixar" />
                 Baixar para Windows
               </Botao>
-              <p className="text-center text-[14px] text-dark-text-3">Windows 10 e 11, 64 bits</p>
+              <p className="text-center text-[14px] text-dark-text-3">Windows 10 e 11, 64 bits · iOS e Android em breve</p>
               <p className="border-t border-dark-line pt-3 text-center text-[15px] leading-[1.5] text-dark-text-2">
                 7 dias grátis para quem tem o pacote, 3 dias para quem ainda não é cliente. Depois, {PALCO_PRECO_MENSAL} por mês.
               </p>
@@ -51,12 +51,12 @@ export default function TopoPalco({ emBreve }) {
         </div>
 
         <figure className="m-0 flex flex-col gap-2.5">
-          <div className="aspect-video overflow-hidden border border-dark-frame bg-ink">
+          <div className="aspect-[1908/980] overflow-hidden border border-dark-frame bg-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMAGEM_PALCO} alt={ALT_PRINT} width="1920" height="1080" decoding="async" fetchPriority="high" className="block h-full w-full object-cover" />
+            <img src={IMAGEM_PALCO} alt={ALT_PRINT} width="1908" height="980" decoding="async" fetchPriority="high" className="block h-full w-full object-cover" />
           </div>
           <figcaption className="text-[14px] text-dark-text-3">
-            Tela Ao Vivo, no meio de um culto: a música por partes em cima, a mesa embaixo, setlist e pad ao lado.
+            Tela Ao Vivo: as músicas do setlist no alto, a música por partes no meio, a mesa e o pad embaixo.
           </figcaption>
         </figure>
       </section>

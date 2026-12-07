@@ -61,10 +61,10 @@ export default function Planos({ emBreve }) {
             <>
               <div className="mt-1 flex flex-wrap gap-2.5">
                 <Botao href="/palco/baixar" tamanho="lg" className="flex-[1_1_220px]">Baixar e testar grátis</Botao>
-                <Botao href="/minha-conta/assinatura" variante="contorno" tamanho="lg" className="flex-[1_1_160px]">Assinar agora</Botao>
+                <Botao href="/palco/assinar" variante="contorno" tamanho="lg" className="flex-[1_1_160px]">Assinar agora</Botao>
               </div>
               <p className="text-[14px] leading-[1.5] text-text-3">
-                Cobrança mensal no cartão. Cancele quando quiser em Minha conta; o Palco funciona até o fim do mês pago.
+                Cobrança no cartão, pelo Mercado Pago. Cancele quando quiser; o Palco funciona até o fim do período pago.
               </p>
             </>
           )}

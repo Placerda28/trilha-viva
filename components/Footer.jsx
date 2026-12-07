@@ -57,8 +57,6 @@ const PALCO_EM_BREVE = [
 const PALCO_LANCADO = [
   { href: '/palco', label: 'O que é o Palco' },
   { href: '/palco/baixar', label: 'Baixar para Windows' },
-  { href: '/palco/ajuda', label: 'Ajuda do Palco' },
-  { href: '/palco/novidades', label: 'Novidades' },
 ]
 
 const LINK = 'flex min-h-11 items-center text-[15px] underline-offset-4 hover:underline'

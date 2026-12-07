@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { ListaSanfona } from '@/components/ds'
 import { EXTRAS, IMAGEM_PALCO, QUEM, RECURSOS, REQUISITOS, duvidas } from './dados'
 
@@ -79,11 +78,6 @@ export function Duvidas({ emBreve }) {
     <section aria-labelledby="h-faq-palco" className={`${LADO_A_LADO} pb-[clamp(64px,8cqi,112px)]`}>
       <div className="flex flex-[1_1_300px] flex-col gap-3">
         <h2 id="h-faq-palco" className={H2}>Dúvidas sobre o Palco</h2>
-        {!emBreve && (
-          <Link href="/palco/ajuda" className="inline-flex min-h-11 items-center self-start text-[16px] font-semibold text-ink underline underline-offset-4 hover:decoration-2">
-            Ver a ajuda completa
-          </Link>
-        )}
       </div>
       <div className="min-w-0 flex-[2_1_480px]">
         <ListaSanfona itens={duvidas(emBreve)} />

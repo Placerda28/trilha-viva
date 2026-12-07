@@ -1,10 +1,10 @@
 // Textos e recortes da vitrine /palco (MUDANÇAS §9). Nada daqui muda com o estado
 // "em breve" / "lançado", exceto onde a função recebe `emBreve`.
 
-export const IMAGEM_PALCO = '/img/palco-ao-vivo.webp' // 1920 x 1080 (FASE1-COMPONENTES.md)
+export const IMAGEM_PALCO = '/img/palco-ao-vivo.webp' // 1908 x 980, print da Tela Ao Vivo v2 (06/12/2026)
 
 export const ALT_PRINT =
-  'Tela Ao Vivo do Palco tocando A Alegria (Morada): a onda com as partes da música, a mesa com 13 canais (CLICK e GUIA marcados em vermelho), o setlist do culto de domingo e o pad.'
+  'Tela Ao Vivo do Palco tocando A Alegria do Senhor em Bm: as músicas do setlist em capas no alto, a onda com as partes Intro, Verso, Pré-refrão e Refrão, a mesa com 13 canais (CLICK TRACK e GUIDE) e o pad com as doze notas.'
 
 // Recorte do print: x0, y0, largura e altura em fração da imagem. Vira
 // background-size / background-position (a posição em % é relativa ao que sobra).
@@ -17,26 +17,26 @@ export const RECURSOS = [
   {
     t: 'A música dividida em partes',
     d: 'Intro, verso, refrão, ponte. Pule para a parte que o ministro pedir ou repita o refrão quantas vezes precisar, sem perder o tempo.',
-    alt: 'Onda da música com as partes Intro, Verso 1 e Refrão marcadas e o cursor vermelho tocando.',
-    ...recorte(0.06, 0.1, 0.36, 0.4),
+    alt: 'Onda da música com as partes Intro, Verso, Pré-refrão e Refrão marcadas.',
+    ...recorte(0, 0, 0.45, 0.548),
   },
   {
     t: 'Clique e guia no fone',
     d: 'Cada instrumento num canal, com volume, mudo e solo. O clique e a guia saem só para o fone da equipe; o resto vai para a mesa.',
-    alt: 'Mesa de canais do Palco com BASS, BGVS, CLICK 146, DRUMS e guitarras.',
-    ...recorte(0.06, 0.5, 0.36, 0.4),
+    alt: 'Mesa de canais do Palco com BASS, CLICK TRACK, DRUMS, guitarras e GUIDE.',
+    ...recorte(0, 0.452, 0.45, 0.548),
   },
   {
     t: 'Setlist do culto',
     d: 'Monte a ordem do domingo antes e toque uma atrás da outra. Tom e andamento ficam salvos em cada música.',
-    alt: 'Setlist Culto de domingo com cinco músicas, a primeira tocando.',
-    ...recorte(0.745, 0.1, 0.255, 0.283),
+    alt: 'Setlist no alto da tela: as capas das músicas do culto, na ordem, com a que está tocando marcada.',
+    ...recorte(0, 0, 0.3, 0.365),
   },
   {
     t: 'Pad para as transições',
     d: 'Um pad no tom da música para preencher a oração e a passagem entre um louvor e outro.',
-    alt: 'Painel do pad ligado no tom de A, com as doze notas.',
-    ...recorte(0.745, 0.68, 0.255, 0.283),
+    alt: 'Pad do programa com as doze notas, no tom de Eb.',
+    ...recorte(0.574, 0.505, 0.4, 0.487),
   },
 ]
 
@@ -61,7 +61,7 @@ export const INCLUSO = [
 ]
 
 export const REQUISITOS = [
-  ['Sistema', 'Windows 10 ou 11, 64 bits. Mac e celular vêm depois.'],
+  ['Sistema', 'Windows 10 ou 11, 64 bits. iOS e Android em breve.'],
   ['Interface de áudio', 'Opcional. Com ela, o clique e a guia vão só para o fone e o resto vai para a mesa.'],
   ['Internet', 'Só para vincular à nuvem: a VS que você põe no setlist baixa e fica no computador. No culto, toca sem internet.'],
   ['Computadores', 'Uma assinatura ativa até 2 computadores. Você troca em Minha conta.'],
@@ -88,14 +88,14 @@ export function duvidas(emBreve) {
       conteudo: 'Não é obrigatório. Com uma interface de áudio, você manda o clique e a guia só para o fone e o resto para a mesa de som.',
     },
     {
-      titulo: 'Funciona no Mac ou no celular?',
+      titulo: 'Funciona no iPhone, iPad ou Android?',
       conteudo: emBreve
         ? 'Ainda não. O Palco começa no Windows 10 e 11, 64 bits. Mac e celular vêm depois: na lista de espera, escolha onde você vai usar e avisamos quando a sua versão sair.'
-        : 'Ainda não. Por enquanto o Palco é para Windows 10 e 11, 64 bits. Mac e celular vêm depois; deixe seu e-mail em "Me avise" na página de download.',
+        : 'Ainda não. Por enquanto o Palco é para Windows 10 e 11, 64 bits. As versões para iOS e Android estão a caminho.',
     },
     {
       titulo: 'Como cancelo a assinatura?',
-      conteudo: 'Em Minha conta, na parte Assinatura. O Palco continua funcionando até o fim do mês que você já pagou.',
+      conteudo: 'Na sua conta do Mercado Pago, em Assinaturas, ou pelo WhatsApp do suporte: (27) 99291-2872. O Palco continua funcionando até o fim do período que você já pagou.',
     },
   ]
 }

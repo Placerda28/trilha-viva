@@ -1,12 +1,11 @@
 import Link from 'next/link'
 import { Botao, Icone } from '@/components/ds'
-import { textoLancamento } from '@/lib/palco'
+import { PALCO_LANCADO, textoLancamento } from '@/lib/palco'
 import TituloConta from './TituloConta'
 
-// As três páginas do Palco dentro da conta, só no estado "Em breve" (MUDANÇAS
-// §7): ainda não há assinatura, teste nem computadores no servidor. Os outros
-// estados do desenho (sem plano, teste, ativo, recusado, cancelado) entram junto
-// com esse backend. "Me avise no lançamento" leva à lista de espera de /palco.
+// As três páginas do Palco dentro da conta (MUDANÇAS §7). Em breve: "Me avise no
+// lançamento" leva à lista de espera de /palco. Lançado (07/12/2026): mandam
+// baixar o programa; o plano e o pagamento ficam no próprio Palco e no Mercado Pago.
 //   pagina: 'conhecer' | 'palco' | 'assinatura'
 
 const TITULOS = {
@@ -23,24 +22,25 @@ const PONTOS = [
 ]
 
 const AVISE = '/palco#lista-de-espera'
+const BAIXAR = '/palco/baixar'
 
 function Conhecer({ temPacote }) {
   const dias = temPacote ? 7 : 3
   return (
     <>
       <figure className="flex flex-col gap-2.5">
-        <div className="aspect-video overflow-hidden border border-ink bg-ink">
+        <div className="aspect-[1908/980] overflow-hidden border border-ink bg-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/img/palco-ao-vivo.webp"
-            alt="Tela Ao Vivo do Palco tocando A Alegria (Morada): a música dividida em partes, a mesa com 13 canais (CLICK e GUIA em vermelho), o setlist do culto de domingo e o pad."
-            width="1920"
-            height="1080"
+            alt="Tela Ao Vivo do Palco tocando A Alegria do Senhor em Bm: as músicas do setlist em capas no alto, a onda com as partes Intro, Verso, Pré-refrão e Refrão, a mesa com 13 canais (CLICK TRACK e GUIDE) e o pad com as doze notas."
+            width="1908"
+            height="980"
             className="block h-full w-full object-cover"
           />
         </div>
         <figcaption className="text-[14px] text-text-3">
-          Tela Ao Vivo, no meio de um culto: a música por partes em cima, a mesa embaixo, setlist e pad ao lado.
+          Tela Ao Vivo: as músicas do setlist no alto, a música por partes no meio, a mesa e o pad embaixo.
         </figcaption>
       </figure>
       <p className="text-[18px] font-[650] leading-[1.45]">
@@ -59,15 +59,15 @@ function Conhecer({ temPacote }) {
       <section aria-labelledby="h-conhecer-cta" className="flex flex-wrap items-center gap-x-8 gap-y-4 border border-ink p-[22px]">
         <div className="flex min-w-[min(100%,280px)] flex-[1_1_280px] flex-col gap-1">
           <h2 id="h-conhecer-cta" className="font-semi-condensed text-[22px] font-bold leading-tight">
-            {textoLancamento()}
+            {PALCO_LANCADO ? 'Disponível para Windows' : textoLancamento()}
           </h2>
           <span className="text-[15px] leading-[1.5] text-text-2">
-            Quando lançar, você testa {dias} dias grátis. Depois, R$ 19,90 por mês.
+            {PALCO_LANCADO ? `Teste ${dias} dias grátis. Depois, R$ 19,90 por mês. iOS e Android em breve.` : `Quando lançar, você testa ${dias} dias grátis. Depois, R$ 19,90 por mês.`}
           </span>
         </div>
         <div className="flex flex-[0_1_300px] flex-col gap-2">
-          <Botao href={AVISE} bloco>
-            Me avise no lançamento
+          <Botao href={PALCO_LANCADO ? BAIXAR : AVISE} bloco>
+            {PALCO_LANCADO ? 'Baixar para Windows' : 'Me avise no lançamento'}
           </Botao>
           <Link
             href="/palco"
@@ -82,6 +82,21 @@ function Conhecer({ temPacote }) {
 }
 
 function Baixar({ temPacote }) {
+  if (PALCO_LANCADO)
+    return (
+      <div className="flex max-w-[640px] flex-col gap-3 border border-ink p-6">
+        <strong className="font-semi-condensed text-[26px] font-bold leading-tight">Palco para Windows</strong>
+        <span className="text-[15px] leading-[1.55] text-text-2">
+          {temPacote
+            ? 'Você testa 7 dias grátis e as 2.000 VS do pacote já aparecem lá dentro. Entre no Palco com este mesmo e-mail.'
+            : 'Você testa 3 dias grátis. Com o pacote, o teste é de 7 dias.'}
+        </span>
+        <span className="text-[14px] text-text-3">Windows 10 e 11, 64 bits. iOS e Android em breve.</span>
+        <Botao href={BAIXAR} className="self-start px-5">
+          Baixar para Windows
+        </Botao>
+      </div>
+    )
   return (
     <div className="flex max-w-[640px] flex-col gap-3 border border-ink p-6">
       <p className="flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-text-3">
@@ -103,6 +118,19 @@ function Baixar({ temPacote }) {
 }
 
 function SemAssinatura() {
+  if (PALCO_LANCADO)
+    return (
+      <div className="flex flex-col items-start gap-3 border-y border-line py-7">
+        <Icone nome="cartao" tamanho={40} traco={1.5} className="text-text-3" />
+        <strong className="text-[18px] font-[650]">A assinatura é feita dentro do Palco</strong>
+        <span className="max-w-[560px] text-[15px] leading-[1.55] text-text-2">
+          Baixe o Palco, entre com este e-mail e clique em Assinar agora. O pagamento é pelo Mercado Pago, e lá você também cancela quando quiser.
+        </span>
+        <Botao href={BAIXAR} tamanho="lg" className="px-5">
+          Baixar para Windows
+        </Botao>
+      </div>
+    )
   return (
     <div className="flex flex-col items-start gap-3 border-y border-line py-7">
       <Icone nome="cartao" tamanho={40} traco={1.5} className="text-text-3" />

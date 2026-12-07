@@ -29,9 +29,10 @@ export default function CompraPalco({ acervo = false }) {
     })
       .then((resposta) => resposta.ok ? resposta.json() : null)
       .then((lista) => {
-        if (!Array.isArray(lista) || controle.signal.aborted) return
+        const itens = Array.isArray(lista) ? lista : lista?.planos // o Worker responde { planos: [...] }
+        if (!Array.isArray(itens) || controle.signal.aborted) return
         const valores = { ...precosPalco }
-        for (const item of lista) {
+        for (const item of itens) {
           if (item && Object.hasOwn(valores, item.id) &&
             Number.isSafeInteger(item.preco_centavos) && item.preco_centavos > 0) {
             valores[item.id] = item.preco_centavos

@@ -18,7 +18,7 @@ import { PALCO_PRECO_MENSAL, PALCO_TESTE_COM_PACOTE, PALCO_TESTE_SEM_PACOTE, tex
 
 const IMAGEM = '/img/palco-ao-vivo.webp'
 const ALT =
-  'Tela Ao Vivo do Palco tocando A Alegria (Morada): a onda com as partes Intro, Verso, Refrão, Solo e Ponte, a mesa com 13 canais (CLICK e GUIA marcados em vermelho), o setlist do culto de domingo e o pad.'
+  'Tela Ao Vivo do Palco tocando A Alegria do Senhor em Bm: as músicas do setlist em capas no alto, a onda com as partes Intro, Verso, Pré-refrão e Refrão, a mesa com 13 canais (CLICK TRACK e GUIDE) e o pad com as doze notas.'
 
 function Home({ emBreve, lancamento, teste }) {
   return (
@@ -64,13 +64,13 @@ function Home({ emBreve, lancamento, teste }) {
           </div>
         </div>
         <figure className="m-0 flex flex-[1.5_1_420px] flex-col gap-2.5">
-          <div className="aspect-video overflow-hidden border border-dark-frame bg-ink">
+          <div className="aspect-[1908/980] overflow-hidden border border-dark-frame bg-ink">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={IMAGEM}
               alt={ALT}
-              width="1920"
-              height="1080"
+              width="1908"
+              height="980"
               loading="lazy"
               decoding="async"
               className="block h-full w-full object-cover"
