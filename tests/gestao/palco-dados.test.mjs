@@ -28,7 +28,7 @@ function povoar(b) {
   a.run('r1', 1, 'mensal', 'ativa', AGORA + 86400 * 20, s('2026-11-01T12:00:00Z'), null)
   a.run('r2', 2, 'anual', 'ativa', AGORA + 86400 * 300, s('2026-12-03T12:00:00Z'), null)
   a.run('r3', 3, 'mensal', 'cancelada', AGORA - 10, s('2026-10-01T12:00:00Z'), s('2026-12-05T12:00:00Z'))
-  const c = b.prepare(`INSERT INTO cobrancas_mp (pagamento_id, referencia, tipo, usuario_id, modalidade, status, valor_centavos, liquido_centavos, pago_em, criado_em, atualizado_em)
+  const c = b.prepare(`INSERT INTO pagamentos_mp (pagamento_id, referencia, tipo, usuario_id, modalidade, status, valor_centavos, liquido_centavos, pago_em, criado_em, atualizado_em)
     VALUES (?, ?, 'assinatura', ?, ?, ?, ?, ?, ?, 0, ?)`)
   c.run('p1', 'r1', 1, 'mensal', 'approved', 1990, 1891, s('2026-12-02T12:00:00Z'), s('2026-12-02T12:00:00Z'))
   c.run('p2', 'r2', 2, 'anual', 'approved', 11990, 11390, s('2026-12-03T12:00:00Z'), s('2026-12-03T12:00:00Z'))

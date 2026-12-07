@@ -45,7 +45,7 @@ Dados reais hoje: 2 usuários, 9 assinaturas (todas pendentes, 0 ativas), 0 test
 
 ### O que falta para os números pedidos
 1. **Cobranças**: o webhook recebe `subscription_authorized_payment`, mas não guarda cada cobrança paga.
-   Sem isso não existe receita, lucro, MRR real nem LTV. Precisa de uma tabela `cobrancas_mp`
+   Sem isso não existe receita, lucro, MRR real nem LTV. Precisa de uma tabela `pagamentos_mp`
    (id do pagamento, assinatura, valor, taxa do MP, data, status, estorno).
 2. **Cancelamento**: não há `cancelada_em`. Sem a data não dá para medir churn nem tempo médio de assinatura.
 3. **Downloads do instalador**: `/baixar/windows` no Worker não conta nada. Precisa contar
@@ -93,7 +93,7 @@ já guarda o consentimento para isso.
 
 ### Fórmulas
 - **MRR** = mensais ativos × R$ 19,90 + anuais ativos × R$ 119,90 / 12 (preço da cobrança gravada, não da variável).
-- **Receita / lucro do período** = soma de `cobrancas_mp` pagas − estornos − taxa do MP. Só a taxa do MP (decidido em 07/12).
+- **Receita / lucro do período** = soma de `pagamentos_mp` pagas − estornos − taxa do MP. Só a taxa do MP (decidido em 07/12).
 - **Churn mensal** = cancelamentos no mês / ativos no início do mês.
 - **Tempo médio** = média de (`cancelada_em` ou hoje) − início, nas assinaturas que pagaram ao menos 1 vez.
 - **LTV** = receita total / assinantes que já pagaram. **ARPU** = MRR / ativos.
@@ -104,7 +104,7 @@ já guarda o consentimento para isso.
 | # | Etapa | Repositório | Entrega |
 |---|---|---|---|
 | 1 | Análise e plano | — | este documento |
-| 2 | Dados que faltam | palco | migração `cobrancas_mp`, `cancelada_em`, `downloads_app`; webhook grava cobranças; `/baixar/windows` conta; backfill das cobranças pela API do MP |
+| 2 | Dados que faltam | palco | migração `pagamentos_mp`, `cancelada_em`, `downloads_app`; webhook grava cobranças; `/baixar/windows` conta; backfill das cobranças pela API do MP |
 | 3 | Acesso sem senha | site + palco | binding `PALCO_DB`, chave de serviço, remover `palco/sessao` e `tv_palco`, corrigir `redirect` |
 | 4 | Design | — | telas no Claude Design: Painel, Visão do Palco, Assinantes, Testes, Leads, Downloads |
 | 5 | Menu e Painel | site | seletor de produto, grupo Palco, Painel unificado |
