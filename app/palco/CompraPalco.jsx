@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { destinoMercadoPago, montarPedidoPalco, precosPalco } from '@/lib/palco-checkout.mjs'
 import { priceBRL } from '@/lib/site'
 import styles from './compra.module.css'
+import ContaAssinatura from './ContaAssinatura'
 
 const api = (process.env.NEXT_PUBLIC_PALCO_API || 'https://palco.trilha-viva.workers.dev').replace(/\/+$/, '')
 const moeda = (centavos) => priceBRL(centavos / 100)
@@ -15,6 +16,7 @@ export default function CompraPalco({ acervo = false }) {
   const [plano, setPlano] = useState(acervo ? 'acervo-vitalicio' : 'anual')
   const [precos, setPrecos] = useState(precosPalco)
   const [erro, setErro] = useState('')
+  const [conta, setConta] = useState('')
 
   useEffect(() => {
     ticket.current ||= window.ticketPalco || null
@@ -75,8 +77,15 @@ export default function CompraPalco({ acervo = false }) {
 
   const economia = precos.mensal * 12 - precos.anual
 
+  function entrou(novo, email) {
+    ticket.current = novo
+    setConta(email || '')
+    setEstado('pronto')
+  }
+
   return (
-    <form onSubmit={pagar} className={styles.cartao}>
+    <div className={styles.cartao}>
+    <form onSubmit={pagar} id="pagar-palco" className="flex flex-col gap-5">
       {acervo ? (
         <>
           <p className="figs text-d3 text-ink">{moeda(precos['acervo-vitalicio'])}</p>
@@ -106,20 +115,22 @@ export default function CompraPalco({ acervo = false }) {
           </div>
         </fieldset>
       )}
-      <p className="mt-4 text-sm text-ink-muted">Pague com Pix ou cartão pelo Mercado Pago.</p>
-      <button type="submit" disabled={estado !== 'pronto'} aria-busy={estado === 'enviando'}
+    </form>
+      {(estado === 'sem-ticket' || estado === 'invalido') && (
+        acervo ? (
+          <div role="status" className={styles.aviso}>
+            <p className="font-bold text-ink">Abra o Palco e clique em Loja de VS.</p>
+            <p>Assim, o pagamento fica ligado à sua conta do Palco.</p>
+          </div>
+        ) : <ContaAssinatura onTicket={entrou} expirou={estado === 'invalido'} />
+      )}
+      {conta && <p className="text-sm text-[#3d3d3d]">Conta: <strong>{conta}</strong></p>}
+      <button form="pagar-palco" type="submit" disabled={estado !== 'pronto'} aria-busy={estado === 'enviando'}
         className={styles.botao}>
         {estado === 'enviando' ? 'Abrindo pagamento…' : acervo ? 'Liberar as 2.000 VS' : 'Continuar para o pagamento'}
       </button>
       <p className="text-center text-sm text-[#4d4d4d]">Pague com Pix ou cartão pelo Mercado Pago.</p>
-      {(estado === 'sem-ticket' || estado === 'invalido') && (
-        <div role={estado === 'invalido' ? 'alert' : 'status'} className={estado === 'invalido' ? styles.erro : styles.aviso}>
-          {estado === 'invalido' && <p>Este link expirou ou já foi usado.</p>}
-          <p className="font-bold text-ink">Abra o Palco e clique em {acervo ? 'Loja de VS' : 'Assinar agora'}.</p>
-          <p>Assim, o pagamento fica ligado à sua conta do Palco.</p>
-        </div>
-      )}
       {erro && <p role="alert" className={styles.erro}>{erro}</p>}
-    </form>
+    </div>
   )
 }

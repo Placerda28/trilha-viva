@@ -122,13 +122,18 @@ function SemAssinatura() {
     return (
       <div className="flex flex-col items-start gap-3 border-y border-line py-7">
         <Icone nome="cartao" tamanho={40} traco={1.5} className="text-text-3" />
-        <strong className="text-[18px] font-[650]">A assinatura é feita dentro do Palco</strong>
+        <strong className="text-[18px] font-[650]">Você ainda não assinou o Palco</strong>
         <span className="max-w-[560px] text-[15px] leading-[1.55] text-text-2">
-          Baixe o Palco, entre com este e-mail e clique em Assinar agora. O pagamento é pelo Mercado Pago, e lá você também cancela quando quiser.
+          Assine pelo site ou pelo Palco, com este mesmo e-mail. O pagamento é pelo Mercado Pago, e lá você também cancela quando quiser.
         </span>
-        <Botao href={BAIXAR} tamanho="lg" className="px-5">
-          Baixar para Windows
-        </Botao>
+        <div className="flex flex-wrap gap-3">
+          <Botao href="/palco/assinar" tamanho="lg" className="px-5">
+            Assinar agora
+          </Botao>
+          <Botao href={BAIXAR} variante="contorno" tamanho="lg" className="px-5">
+            Baixar para Windows
+          </Botao>
+        </div>
       </div>
     )
   return (

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { RESPOSTA_PRIMEIRO_ACESSO, pedirPrimeiroAcesso } from '../../lib/primeiro-acesso.js'
+import { RESPOSTA_PRIMEIRO_ACESSO, pedirCadastroPalco, pedirPrimeiroAcesso } from '../../lib/primeiro-acesso.js'
 
 class D1Local {
   constructor(banco) {
@@ -104,4 +104,31 @@ test('e-mail inválido não toca no banco', async () => {
   const { b, db, deps } = montar()
   assert.equal(await pedirPrimeiroAcesso(db, { email: 'sem-arroba', ip: '1' }, deps), 'invalido')
   assert.equal(b.prepare('SELECT COUNT(*) AS n FROM pedidos_acesso').get().n, 0)
+})
+
+test('cadastro do Palco: e-mail novo vira cliente e recebe o link; com senha ou bloqueado, nada sai', async () => {
+  const { b, db, enviados, tokens, deps } = montar()
+  const criados = []
+  const palco = {
+    criarToken: deps.criarToken,
+    async enviarCriarSenhaPalco(p) {
+      enviados.push(p)
+      return true
+    },
+    async acharOuCriar({ email }) {
+      criados.push(email)
+      b.prepare('INSERT INTO clientes (email, nome) VALUES (?, ?)').run(email, '')
+      return b.prepare('SELECT id FROM clientes WHERE email = ?').get(email)
+    },
+  }
+  assert.equal(await pedirCadastroPalco(db, { email: ' Novo@Example.com ', ip: 'a' }, palco), 'enviado')
+  assert.deepEqual(criados, ['novo@example.com'])
+  assert.equal(tokens[0].tipo, 'criar_senha')
+  assert.equal(enviados[0].para, 'novo@example.com')
+  assert.equal(await pedirCadastroPalco(db, { email: 'comprou@example.com', ip: 'b' }, palco), 'enviado')
+  assert.equal(criados.length, 1)
+  assert.equal(await pedirCadastroPalco(db, { email: 'comsenha@example.com', ip: 'c' }, palco), 'tem_conta')
+  assert.equal(await pedirCadastroPalco(db, { email: 'bloqueado@example.com', ip: 'd' }, palco), 'bloqueado')
+  assert.equal(await pedirCadastroPalco(db, { email: 'invalido', ip: 'e' }, palco), 'invalido')
+  assert.equal(enviados.length, 2)
 })

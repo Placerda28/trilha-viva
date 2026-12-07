@@ -26,7 +26,7 @@ const EMAIL_OK = /^[^@\s]+@[^@\s]+\.[^@\s]+$/
 const linkVencido = (status, texto) => status === 410 || (status === 400 && /link/i.test(texto || ''))
 
 export default function ContaForm({ modo, emailFixo = '', embutido = false }) {
-  const cfg = MODOS[modo]
+  const base = MODOS[modo]
   const exigeChave = modo === 'criar' || modo === 'redefinir'
 
   const [email, setEmail] = useState('')
@@ -40,6 +40,10 @@ export default function ContaForm({ modo, emailFixo = '', embutido = false }) {
   const [vencido, setVencido] = useState(false)
   const [trocada, setTrocada] = useState(false)
   const [chave, setChave] = useState(null) // { token, sessionId, paymentId, ref, volta }
+  // Vindo do cadastro do Palco: a senha volta para a página de assinatura.
+  const cfg = modo === 'criar' && chave?.volta === '/palco/assinar'
+    ? { ...base, sub: 'É o mesmo e-mail e senha para entrar no Palco.', botao: 'Criar senha e voltar para a assinatura' }
+    : base
 
   // O endereço é lido no navegador, e não no servidor, de propósito: ler
   // parâmetro no servidor obrigaria a montar a página a cada visita, e essas

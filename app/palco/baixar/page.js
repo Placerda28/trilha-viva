@@ -26,7 +26,7 @@ const PASSOS = [
   },
   {
     t: 'Entre e comece o teste grátis',
-    d: 'Quem tem o pacote entra com o mesmo e-mail da compra e testa 7 dias, com as 2.000 VS lá dentro. Quem ainda não é cliente testa 3 dias. Para assinar, clique em Assinar agora dentro do Palco.',
+    d: 'Quem tem o pacote entra com o mesmo e-mail da compra e testa 7 dias, com as 2.000 VS lá dentro. Quem ainda não é cliente testa 3 dias. Para assinar, use Assinar agora dentro do Palco ou assine aqui no site.',
   },
 ]
 

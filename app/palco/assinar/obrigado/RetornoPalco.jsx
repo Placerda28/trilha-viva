@@ -23,6 +23,9 @@ export default function RetornoPalco() {
         <h1>{titulo}</h1>
         <p className="text-base leading-[1.55] text-[#3d3d3d]">{texto}</p>
       </div>
+      {recusado
+        ? <a href="/palco/assinar" className={styles.botao}>Tentar de novo</a>
+        : <a href="/palco/baixar" className={styles.botao}>Baixar o Palco para Windows</a>}
     </>
   )
 }
