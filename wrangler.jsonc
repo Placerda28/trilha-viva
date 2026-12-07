@@ -21,7 +21,9 @@
     "binding": "ASSETS"
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    // A primeira requisição de compra do Palco ainda traz o ticket na URL.
+    "logs": { "invocation_logs": false }
   },
   // Banco de compradores, senhas e registro de downloads. Fica aqui, e nao
   // no painel, para ser versionado junto com o codigo que o usa.

@@ -2,12 +2,14 @@
 
 import { useEffect } from 'react'
 import { cookieDoRef, refDoEndereco } from '@/lib/afiliados-ref'
+import { rotaCompraPalco } from '@/lib/palco-checkout.mjs'
 
 // Quando o endereço traz ?ref=CODIGO, guarda o código por 30 dias e avisa o
 // servidor do clique. Roda só no navegador, depois de a página aparecer, e não
 // mexe em nada que o visitante veja. Sem ?ref= não faz nada.
 export default function RefCaptura() {
   useEffect(() => {
+    if (rotaCompraPalco(window.location.pathname)) return
     try {
       const achado = refDoEndereco(window.location.search)
       if (!achado) return

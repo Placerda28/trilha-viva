@@ -4,6 +4,7 @@ import Script from 'next/script'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { site } from '@/lib/site'
+import { ROTAS_COMPRA_PALCO, rotaCompraPalco } from '@/lib/palco-checkout.mjs'
 
 // Pixel da Meta. O código-base oficial carrega o fbevents.js e registra o
 // PageView. Como o Next troca de página sem recarregar, o PageView das páginas
@@ -12,7 +13,7 @@ import { site } from '@/lib/site'
 // external_reference); as páginas de senha trazem o token (?t=). Nelas o
 // Pixel não carrega, para nada disso ir à Meta (auditoria de 07/11/2026, M1).
 // A compra chega à Meta pelo servidor (webhook do Mercado Pago).
-export const SEM_PIXEL = ['/sucesso', '/criar-senha', '/redefinir', '/primeiro-acesso']
+export const SEM_PIXEL = ['/sucesso', '/criar-senha', '/redefinir', '/primeiro-acesso', ...ROTAS_COMPRA_PALCO]
 
 // ?r= é a chave do carrinho do lembrete (lê nome, e-mail e WhatsApp em
 // /api/carrinho): sai do endereço antes de o Pixel carregar. O valor fica na
@@ -52,7 +53,7 @@ export default function MetaPixel() {
   const [limpo, setLimpo] = useState(false)
 
   useEffect(() => {
-    limparEndereco()
+    if (!rotaCompraPalco(window.location.pathname)) limparEndereco()
     setLimpo(true)
   }, [])
 
