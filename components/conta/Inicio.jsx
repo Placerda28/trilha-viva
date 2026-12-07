@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { Botao, BotaoCompra, Icone, MolduraAccent } from '@/components/ds'
-import { textoLancamento } from '@/lib/palco'
+import { PALCO_LANCADO, PALCO_PRECO_MENSAL, textoLancamento } from '@/lib/palco'
 import { primeiroNome } from '@/lib/conta-pagina'
 import TituloConta, { SecaoTitulo } from './TituloConta'
 
-// Início da conta (MUDANÇAS §7). Hoje o Palco só tem o estado "Em breve": não
-// há assinatura nem computadores no servidor. Os outros estados do desenho
-// (teste, ativo, recusado, cancelado) entram junto com esse backend.
+// Início da conta (MUDANÇAS §7). O cartão do Palco tem dois estados por enquanto:
+// "Em breve" (PALCO_LANCADO desligado) e "Teste grátis disponível" (lançado). O
+// site ainda não lê a assinatura no Worker do Palco, então os outros estados do
+// desenho (em teste, ativo, recusado, cancelado) entram junto com essa leitura.
 
 const RotuloCartao = ({ id, children }) => (
   <h2 id={id} className="flex items-center gap-2.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-text-3">
@@ -78,18 +79,39 @@ function CartaoPalco({ temPacote }) {
           className="block h-full w-full object-cover"
         />
       </Link>
-      <Situacao className="border-field-border">Em breve</Situacao>
-      <p className="text-[15px] leading-[1.5] text-text-2">
-        {textoLancamento()}.{' '}
-        {temPacote
-          ? 'Você ganha 7 dias grátis e as 2.000 VS já aparecem lá dentro.'
-          : 'Programa para tocar VS no culto, com clique e guia no fone.'}
-      </p>
-      <div className="mt-auto flex flex-wrap gap-2.5">
-        <Botao href="/palco#lista-de-espera" bloco>
-          Me avise no lançamento
-        </Botao>
-      </div>
+      {PALCO_LANCADO ? (
+        <>
+          <Situacao className="border-field-border">Teste grátis disponível</Situacao>
+          <p className="text-[15px] leading-[1.5] text-text-2">
+            {temPacote
+              ? `Você tem o pacote: teste 7 dias grátis, com as 2.000 VS lá dentro. Depois, ${PALCO_PRECO_MENSAL} por mês.`
+              : `Teste 3 dias grátis. Com o pacote, são 7 dias. Depois, ${PALCO_PRECO_MENSAL} por mês.`}
+          </p>
+          <div className="mt-auto flex flex-col gap-2.5">
+            <Botao href="/palco/baixar" bloco>
+              Baixar para Windows
+            </Botao>
+            <Botao href="/palco/assinar" variante="contorno" bloco>
+              Assinar o Palco
+            </Botao>
+          </div>
+        </>
+      ) : (
+        <>
+          <Situacao className="border-field-border">Em breve</Situacao>
+          <p className="text-[15px] leading-[1.5] text-text-2">
+            {textoLancamento()}.{' '}
+            {temPacote
+              ? 'Você ganha 7 dias grátis e as 2.000 VS já aparecem lá dentro.'
+              : 'Programa para tocar VS no culto, com clique e guia no fone.'}
+          </p>
+          <div className="mt-auto flex flex-wrap gap-2.5">
+            <Botao href="/palco#lista-de-espera" bloco>
+              Me avise no lançamento
+            </Botao>
+          </div>
+        </>
+      )}
     </section>
   )
 }
@@ -99,7 +121,9 @@ function Atalhos({ temPacote }) {
     temPacote
       ? { t: 'Minhas VS', d: 'Buscar e baixar até 30 por dia', href: '/minha-conta/acervo' }
       : { t: 'Liberar as 2.000 VS', d: 'R$ 89,90, pagamento único', href: '/assinar' },
-    { t: 'Palco', d: 'Ver o que o programa faz', href: '/palco' },
+    PALCO_LANCADO
+      ? { t: 'Baixar o Palco', d: 'Windows 10 e 11, com teste grátis', href: '/minha-conta/palco' }
+      : { t: 'Palco', d: 'Ver o que o programa faz', href: '/palco' },
     { t: 'Afiliado', d: 'Seu link e suas vendas do mês', href: '/minha-conta/afiliado' },
     { t: 'Ajuda', d: 'Relatar um problema ou falar com a gente', href: '/minha-conta/ajuda' },
   ]
