@@ -29,7 +29,7 @@ async function postar(url, corpo) {
   }
 }
 
-function ConfirmarSenha({ mensagem, onConfirmar }) {
+export function ConfirmarSenha({ mensagem, onConfirmar }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState('')
 
@@ -84,7 +84,7 @@ export default function Palco() {
 
   return (
     <section aria-label="Relatos do Palco">
-      <CabecalhoPagina titulo="Palco" texto="Relatos de problema enviados pelo aplicativo. Datas no horário de Brasília." />
+      <CabecalhoPagina titulo="Suporte do Palco" texto="Relatos de problema enviados pelo aplicativo. Datas no horário de Brasília." />
       {id !== null ? (
         <Detalhe key={id} id={id} onVoltar={() => setId(null)} onConcluir={concluir} />
       ) : (

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { responderRelato } from '../../lib/gestao/palco.js'
+import { caminhoVistaPalco, responderRelato } from '../../lib/gestao/palco.js'
 
 const id = 'relato-1'
 const caminho = '/v1/admin/relatos/' + id
@@ -80,4 +80,13 @@ test('distingue falha após envio e reutiliza a chave ao repetir o mesmo texto',
   }
   assert.equal(chaves.length, 2)
   assert.equal(chaves[0], chaves[1])
+})
+
+test('telas da Gestão do Palco só leem rotas conhecidas do Worker', () => {
+  assert.equal(caminhoVistaPalco('metricas'), '/v1/admin/palco/metricas')
+  assert.equal(caminhoVistaPalco('leads7'), '/v1/admin/palco/leads?tipo=7')
+  assert.equal(caminhoVistaPalco('leads3'), '/v1/admin/palco/leads?tipo=3')
+  for (const vista of [null, '', 'toString', '__proto__', '../relatos', 'leads']) {
+    assert.throws(() => caminhoVistaPalco(vista), { status: 400 })
+  }
 })
