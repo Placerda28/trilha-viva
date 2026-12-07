@@ -46,6 +46,8 @@ export const MENU = [
       { href: '/gestao/palco', rotulo: 'Visão do Palco', icone: 'painel' },
       { href: '/gestao/palco/assinantes', rotulo: 'Assinantes', icone: 'clientes' },
       { href: '/gestao/palco/cobrancas', rotulo: 'Cobranças', icone: 'vendas', soMaster: true },
+      { href: '/gestao/palco/cupons', rotulo: 'Cupons do Palco', curto: 'Cupons', icone: 'cupons', soMaster: true },
+      { href: '/gestao/palco/liberacoes', rotulo: 'Liberar de graça', curto: 'Liberar', icone: 'equipe', soMaster: true },
       { href: '/gestao/palco/leads-3-dias', rotulo: 'Leads 3 dias', icone: 'leads' },
       { href: '/gestao/palco/leads-7-dias', rotulo: 'Leads 7 dias', icone: 'leads' },
       { href: '/gestao/palco/downloads', rotulo: 'Downloads do app', icone: 'downloads' },

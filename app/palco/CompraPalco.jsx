@@ -17,6 +17,39 @@ export default function CompraPalco({ acervo = false }) {
   const [precos, setPrecos] = useState(precosPalco)
   const [erro, setErro] = useState('')
   const [conta, setConta] = useState('')
+  const [cupom, setCupom] = useState('')
+  const [comCupom, setComCupom] = useState(null) // resposta do Palco: { codigo, plano, preco_centavos, cobrancas }
+  const [erroCupom, setErroCupom] = useState('')
+  const [conferindo, setConferindo] = useState(false)
+
+  // Confere o cupom no Palco para mostrar o preço. Quem decide o valor cobrado é o checkout do Palco.
+  async function aplicarCupom(codigo = cupom, paraPlano = plano) {
+    const limpo = codigo.trim()
+    if (!limpo) return
+    setConferindo(true)
+    setErroCupom('')
+    try {
+      const r = await fetch(`${api}/api/cupom`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ codigo: limpo, plano: paraPlano }), credentials: 'omit', referrerPolicy: 'no-referrer',
+      })
+      const d = await r.json().catch(() => null)
+      if (r.ok && d?.codigo) setComCupom(d)
+      else {
+        setComCupom(null)
+        setErroCupom(d?.mensagem || 'Não consegui conferir o cupom agora.')
+      }
+    } catch {
+      setErroCupom('Não consegui conferir o cupom agora.')
+    } finally {
+      setConferindo(false)
+    }
+  }
+
+  function trocarPlano(id) {
+    setPlano(id)
+    if (comCupom) aplicarCupom(comCupom.codigo, id)
+  }
 
   useEffect(() => {
     ticket.current ||= window.ticketPalco || null
@@ -64,7 +97,8 @@ export default function CompraPalco({ acervo = false }) {
 
   async function pagar(evento) {
     evento.preventDefault()
-    const pedido = montarPedidoPalco(ticket.current, plano)
+    // Digitou e não clicou em Aplicar: vai assim mesmo; o Palco confere e recusa se não valer.
+    const pedido = montarPedidoPalco(ticket.current, plano, comCupom?.plano === plano ? comCupom.codigo : cupom)
     if (enviando.current || !pedido) return
 
     enviando.current = true
@@ -82,7 +116,11 @@ export default function CompraPalco({ acervo = false }) {
       }
       if (!resposta.ok) {
         const dados = await resposta.json().catch(() => ({}))
-        throw new Error(resposta.status === 409 || resposta.status === 429 ? dados.mensagem : '')
+        if (resposta.status === 400 && String(dados.codigo || '').startsWith('cupom_')) {
+          setComCupom(null)
+          setErroCupom(dados.mensagem)
+        }
+        throw new Error([400, 409, 429].includes(resposta.status) ? dados.mensagem : '')
       }
       const { checkout_url } = await resposta.json()
       const destino = destinoMercadoPago(checkout_url)
@@ -120,7 +158,7 @@ export default function CompraPalco({ acervo = false }) {
             {['mensal', 'anual'].map((id) => (
               <label key={id} className={styles.plano}>
                 <input type="radio" name="plano" value={id}
-                  checked={plano === id} onChange={() => setPlano(id)} />
+                  checked={plano === id} onChange={() => trocarPlano(id)} />
                 <span>
                   <span className="block font-semibold">{id === 'mensal' ? 'Mensal' : 'Anual'}</span>
                   <span className="figs font-extrabold">{moeda(precos[id])}</span>
@@ -136,6 +174,31 @@ export default function CompraPalco({ acervo = false }) {
             ))}
           </div>
         </fieldset>
+      )}
+      {!acervo && (
+        <div className="mt-1">
+          <label htmlFor="cupom-palco" className="text-sm font-semibold">Cupom de desconto (opcional)</label>
+          <div className="mt-1.5 flex gap-2">
+            <input id="cupom-palco" value={cupom} maxLength={40} autoComplete="off" spellCheck={false}
+              onChange={(e) => { setCupom(e.target.value.toUpperCase()); setErroCupom('') }}
+              onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); aplicarCupom() } }}
+              className="h-11 min-w-0 flex-1 rounded border border-[#c9c9c9] bg-white px-3 text-[15px] uppercase" />
+            <button type="button" onClick={() => aplicarCupom()} disabled={conferindo || !cupom.trim()}
+              className="h-11 rounded border border-ink px-4 text-[15px] font-semibold disabled:opacity-50">
+              {conferindo ? 'Conferindo…' : 'Aplicar'}
+            </button>
+          </div>
+          {erroCupom && <p role="alert" className="mt-1.5 text-sm text-[#a3001b]">{erroCupom}</p>}
+          {comCupom?.plano === plano && (
+            <p role="status" className="mt-1.5 text-sm">
+              <strong>{comCupom.codigo}:</strong> {moeda(comCupom.preco_centavos)}{' '}
+              {plano === 'anual' ? 'por ano' : 'por mês'}
+              {comCupom.cobrancas
+                ? ` nos ${comCupom.cobrancas === 1 ? (plano === 'anual' ? 'primeiro ano' : 'primeiro mês') : `${comCupom.cobrancas} primeiros ${plano === 'anual' ? 'anos' : 'meses'}`}, depois ${moeda(comCupom.preco_cheio_centavos)}.`
+                : ' enquanto a assinatura durar.'}
+            </p>
+          )}
+        </div>
       )}
     </form>
       {(estado === 'sem-ticket' || estado === 'invalido') && (

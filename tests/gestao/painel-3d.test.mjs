@@ -15,9 +15,11 @@ test('menu une Acervo e Palco na ordem pedida e atalho mantém Pedidos', () => {
   assert.deepEqual(Array.from(menu, (g) => g.grupo), ['Visão geral', 'Acervo', 'Palco', 'Atendimento', 'Marketing', 'Sistema'])
   assert.deepEqual(Array.from(menu[1].itens, (i) => i.rotulo), ['Pedidos', 'Clientes', 'Cupons', 'Carrinhos', 'Downloads das VS'])
   assert.deepEqual(Array.from(menu[2].itens, (i) => i.rotulo),
-    ['Visão do Palco', 'Assinantes', 'Cobranças', 'Leads 3 dias', 'Leads 7 dias', 'Downloads do app', 'Uso', 'Suporte'])
+    ['Visão do Palco', 'Assinantes', 'Cobranças', 'Cupons do Palco', 'Liberar de graça', 'Leads 3 dias', 'Leads 7 dias', 'Downloads do app', 'Uso', 'Suporte'])
   assert.equal(menu[2].itens[0].href, '/gestao/palco')
-  assert.equal(menu[2].itens.find((i) => i.rotulo === 'Cobranças').soMaster, true)
+  for (const r of ['Cobranças', 'Cupons do Palco', 'Liberar de graça']) {
+    assert.equal(menu[2].itens.find((i) => i.rotulo === r).soMaster, true, r)
+  }
   assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['WhatsApp Suporte', 'Instagram'])
   assert.deepEqual(Array.from(menu[4].itens, (i) => i.rotulo), ['WhatsApp Vendas', 'Campanhas', 'Leads VS grátis', 'Afiliados'])
   assert.equal(menu[1].itens[0].href, '/gestao/vendas')
