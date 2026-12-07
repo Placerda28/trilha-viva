@@ -9,7 +9,6 @@ import AvisoCancelado from '@/components/AvisoCancelado'
 import CheckoutCupom from '@/components/CheckoutCupom'
 import CheckoutIndicacao, { AvisoIndicacao, useIndicacao } from '@/components/CheckoutIndicacao'
 import { useCupom } from '@/components/checkout/useCupom'
-import Turnstile, { useTurnstile } from '@/components/afiliados/Turnstile'
 import {
   celularValido,
   digitosCelular,
@@ -62,8 +61,8 @@ async function sairDaConta() {
 // Formulário que abre o pagamento: manda nome, e-mail e WhatsApp para
 // /api/checkout e leva a pessoa para a URL que volta (o Mercado Pago). Um só na
 // página (no computador fica fixo na coluna da direita, no celular vem logo
-// depois do título). A lógica do envio, do cupom, do código de quem indicou, do
-// anti-robô e dos eventos do Pixel é a de sempre; esta tela só mudou de cara.
+// depois do título). A lógica do envio, do cupom, do código de quem indicou e dos
+// eventos do Pixel é a de sempre; esta tela só mudou de cara.
 //
 // Nome, e-mail e WhatsApp são obrigatórios (a API recusa sem eles). O WhatsApp
 // serve para o lembrete de compra. Quem chega pelo e-mail de lembrete traz
@@ -83,7 +82,6 @@ export default function CheckoutForm({ logado = false }) {
   const [error, setError] = useState('')
   const [lembrado, setLembrado] = useState(false)
   const [conferirAgora, setConferirAgora] = useState(false) // vira true na primeira tentativa que falha
-  const anti = useTurnstile() // anti-robô da Cloudflare, invisível para quase todos
   const cupom = useCupom()
   const abrirCupomComCodigo = cupom.abrirComCodigo
 
@@ -163,7 +161,6 @@ export default function CheckoutForm({ logado = false }) {
     const celular = digitosCelular(valores.telefone)
     setTelefone(mascaraCelular(celular))
     guardar({ nome: valores.nome, email: valores.email, telefone: celular })
-    if (anti.falta) return setError('Falta a verificação anti-robô: aguarde um instante (ou marque "Confirme que é humano", se aparecer) e toque em continuar de novo.')
     const codigoAfiliado = indicacao.codigoParaEnvio()
     setLoading(true)
     // Mesmo id no Pixel e no servidor: a Meta conta um evento só.
@@ -173,7 +170,7 @@ export default function CheckoutForm({ logado = false }) {
       const res = await fetch('/api/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ nome: valores.nome, email: valores.email, telefone: celular, eventoId, cupom: cupom.aplicado ? cupom.aplicado.cupom : '', codigo_afiliado: codigoAfiliado, utm, turnstile: anti.usar() }),
+        body: JSON.stringify({ nome: valores.nome, email: valores.email, telefone: celular, eventoId, cupom: cupom.aplicado ? cupom.aplicado.cupom : '', codigo_afiliado: codigoAfiliado, utm }),
       })
       const data = await res.json()
       if (!res.ok || !data.url) {
@@ -277,7 +274,6 @@ export default function CheckoutForm({ logado = false }) {
         </p>
       </div>
 
-      <Turnstile {...anti.props} />
       <Botao type="submit" variante="compra" tamanho="lg" bloco carregando={loading}>
         {loading ? 'Abrindo o Mercado Pago…' : 'Continuar para o pagamento'}
       </Botao>

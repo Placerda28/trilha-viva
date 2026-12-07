@@ -21,7 +21,8 @@ export default function CompraPalco({ acervo = false }) {
   useEffect(() => {
     ticket.current ||= window.ticketPalco || null
     delete window.ticketPalco
-    setEstado(ticket.current ? 'pronto' : 'sem-ticket')
+    if (ticket.current || acervo) setEstado(ticket.current ? 'pronto' : 'sem-ticket')
+    else ticketDaSessao().then((ok) => setEstado(ok ? 'pronto' : 'sem-ticket'))
 
     const controle = new AbortController()
     fetch(`${api}/api/planos`, {
@@ -44,7 +45,22 @@ export default function CompraPalco({ acervo = false }) {
       })
       .catch(() => {})
     return () => controle.abort()
-  }, [])
+  }, [acervo])
+
+  // Já entrou no site? O ticket sai da sessão e pula a tela de entrar/criar conta.
+  async function ticketDaSessao() {
+    try {
+      const r = await fetch('/api/palco/ticket', { method: 'POST' })
+      const d = r.ok ? await r.json() : null
+      if (d?.ok && d.ticket) {
+        ticket.current = d.ticket
+        setConta(d.email || '')
+      }
+    } catch {
+      /* sem sessão: mostra a tela de entrar */
+    }
+    return Boolean(ticket.current)
+  }
 
   async function pagar(evento) {
     evento.preventDefault()
@@ -58,18 +74,24 @@ export default function CompraPalco({ acervo = false }) {
       const resposta = await fetch(`${api}/api/assinatura/checkout`, pedido)
       if (resposta.status === 401) {
         ticket.current = null
-        setEstado('invalido')
+        if (!acervo && await ticketDaSessao()) {
+          setEstado('pronto')
+          setErro('Toque em continuar de novo.')
+        } else setEstado('invalido')
         return
       }
-      if (!resposta.ok) throw new Error()
+      if (!resposta.ok) {
+        const dados = await resposta.json().catch(() => ({}))
+        throw new Error(resposta.status === 409 || resposta.status === 429 ? dados.mensagem : '')
+      }
       const { checkout_url } = await resposta.json()
       const destino = destinoMercadoPago(checkout_url)
       if (!destino) throw new Error()
       window.location.assign(destino)
       ticket.current = null
-    } catch {
+    } catch (e) {
       setEstado('pronto')
-      setErro('Não foi possível abrir o pagamento. Tente novamente em instantes.')
+      setErro(e?.message || 'Não foi possível abrir o pagamento. Tente novamente em instantes.')
     } finally {
       enviando.current = false
     }

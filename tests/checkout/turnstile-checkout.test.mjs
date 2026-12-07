@@ -1,6 +1,5 @@
-// Anti-robô no checkout (auditoria de 07/11/2026, M3 a M5): sem token válido,
-// nada de reserva de cupom, carrinho, preferência ou evento; Cloudflare fora do
-// ar não derruba a venda.
+// consultarTurnstile (usado em outros formulários) e o checkout do acervo,
+// que não pede mais anti-robô.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
@@ -64,35 +63,20 @@ test('consultarTurnstile: sem token, inválido, de outro site, fora do ar e ok',
   }
 })
 
-test('checkout com a chave configurada: sem token válido não cria nada; ok e Cloudflare fora seguem a venda', async (t) => {
-  t.mock.method(console, 'error', () => {})
+// Desde 07/12/2026 o checkout do acervo não pede anti-robô: travava compradores.
+test('checkout com a chave configurada: segue a venda sem token e sem consultar a Cloudflare', async () => {
   const original = globalThis.fetch
   process.env.TURNSTILE_SECRET_KEY = 'segredo'
   process.env.NEXT_PUBLIC_SITE_URL = 'https://trilhaviva.org'
-  let ip = 0
-  const comprar = async (token, modo) => {
+  globalThis.fetch = async () => { throw new Error('não devia chamar a Cloudflare') }
+  try {
     globalThis.__db = novoDb()
     globalThis.__preferencias = []
     globalThis.__carrinhos = 0
-    if (modo) cloudflare(modo)
-    ip += 1
-    const res = await POST(pedido(token, `10.0.0.${ip}`))
-    return { res, corpo: await res.json() }
-  }
-  try {
-    for (const [token, modo] of [[undefined, null], ['tok', 'invalido'], ['tok', 'outro-host']]) {
-      const { res, corpo } = await comprar(token, modo)
-      assert.equal(res.status, 400, String(modo))
-      assert.equal(corpo.turnstile, true)
-      assert.match(corpo.error, /anti-robô/)
-      assert.deepEqual([globalThis.__preferencias.length, globalThis.__carrinhos], [0, 0], 'nada criado')
-    }
-    for (const modo of ['ok', 'fora']) {
-      const { res, corpo } = await comprar('tok', modo)
-      assert.equal(res.status, 200, modo)
-      assert.equal(corpo.url, 'https://mp.test/pagar')
-      assert.equal(globalThis.__preferencias.length, 1)
-    }
+    const res = await POST(pedido(undefined, '10.0.0.1'))
+    const corpo = await res.json()
+    assert.equal(res.status, 200)
+    assert.equal(corpo.url, 'https://mp.test/pagar')
   } finally {
     delete process.env.TURNSTILE_SECRET_KEY
     globalThis.fetch = original
