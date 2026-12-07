@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { Tooltip } from 'radix-ui'
-import { LogoMark } from '../Logo'
 import Icone from './Icone'
 
 // O mapa da gestão (plano 2.1). Os links levam prefetch={false}: são cerca de
@@ -57,7 +56,7 @@ export const MENU = [
   {
     grupo: 'Atendimento',
     itens: [
-      { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp Suporte', icone: 'whatsapp', contador: 'whatsapp_esperando' },
+      { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp Suporte', curto: 'WhatsApp', icone: 'whatsapp', contador: 'whatsapp_esperando' },
       { href: '/gestao/instagram', rotulo: 'Instagram', icone: 'instagram', contador: 'instagram_esperando' },
     ],
   },
@@ -196,13 +195,13 @@ function Item({ item, ativo, n, recolhida, grande, consulta, onEscolher }) {
       aria-current={ativo ? 'page' : undefined}
       onClick={onEscolher}
       className={
-        'relative flex items-center gap-3 rounded-sm text-[14.5px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ' +
+        'relative flex items-center gap-3 rounded-sm text-[14px] font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink ' +
         (grande ? 'h-12 ' : 'h-9 ') +
         alinha +
         ' ' +
         (ativo
-          ? 'bg-ink-soft text-white before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-signal'
-          : 'text-white/70 hover:text-white')
+          ? 'bg-mist font-semibold text-ink before:absolute before:inset-y-1 before:left-0 before:w-[3px] before:rounded-full before:bg-signal'
+          : 'text-ink-muted hover:bg-mist hover:text-ink')
       }
     >
       <Icone nome={item.icone} tamanho={18} className="shrink-0" />
@@ -219,7 +218,7 @@ function Item({ item, ativo, n, recolhida, grande, consulta, onEscolher }) {
           side="right"
           sideOffset={10}
           className={
-            'z-[60] rounded-sm bg-white px-2.5 py-1.5 text-[13px] font-semibold text-ink ' + (recolhida ? '' : 'lg:hidden')
+            'z-[60] rounded-sm bg-ink px-2.5 py-1.5 text-[13px] font-semibold text-white ' + (recolhida ? '' : 'lg:hidden')
           }
         >
           {item.rotulo}
@@ -236,16 +235,16 @@ export function ListaMenu({ menu, ativo, avisos, consulta = '', recolhida = fals
       {menu.map((g, gi) => (
         <div key={g.grupo} className={gi ? (grande ? 'mt-6' : 'mt-4') : ''}>
           {grande ? (
-            <p className="px-3 pb-1.5 text-[12.5px] font-semibold text-ink-faint">{g.grupo}</p>
+            <p className="px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-muted">{g.grupo}</p>
           ) : (
             <>
-              <p className={'px-3 pb-1.5 text-[12.5px] font-semibold text-ink-faint ' + (recolhida ? 'hidden' : 'hidden lg:block')}>
+              <p className={'px-3 pb-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-muted ' + (recolhida ? 'hidden' : 'hidden lg:block')}>
                 {g.grupo}
               </p>
               {gi > 0 && (
                 <div
                   aria-hidden="true"
-                  className={'-mt-2 mb-2 mx-3 h-px bg-white/10 ' + (recolhida ? '' : 'lg:hidden')}
+                  className={'-mt-2 mb-2 mx-3 h-px bg-line ' + (recolhida ? '' : 'lg:hidden')}
                 />
               )}
             </>
@@ -273,15 +272,15 @@ export function ListaMenu({ menu, ativo, avisos, consulta = '', recolhida = fals
 
 // Quem está logado, no pé da barra. `grande` é a versão da gaveta (alvos de 44 px).
 export function Conta({ email, papel, recolhida = false, grande = false, onSair = sairDaConta }) {
-  const link = 'flex items-center rounded-sm text-[14px] text-white/70 transition-colors duration-150 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 '
+  const link = 'flex items-center rounded-sm text-[14px] text-ink-muted transition-colors duration-150 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink '
   const alvo = grande ? 'h-11 ' : 'h-8 '
   return (
-    <div className="border-t border-white/10 p-3">
+    <div className="border-t border-line p-3">
       <div className={'flex items-center gap-3 ' + (grande ? '' : recolhida ? 'justify-center' : 'justify-center lg:justify-start')} title={email}>
         <Avatar email={email} className="h-9 w-9 text-[13px]" />
         <div className={'min-w-0 ' + (grande ? '' : recolhida ? 'hidden' : 'hidden lg:block')}>
-          <p className="truncate text-[13.5px] font-medium text-white">{email}</p>
-          <p className="text-[12.5px] text-ink-faint">{PAPEL[papel] || papel}</p>
+          <p className="truncate text-[13.5px] font-medium text-ink">{email}</p>
+          <p className="text-[12.5px] text-ink-muted">{PAPEL[papel] || papel}</p>
         </div>
       </div>
       <div className={(grande ? 'mt-1 ' : 'mt-1 ') + (grande ? 'flex gap-6' : recolhida ? 'hidden' : 'hidden gap-4 lg:flex')}>
@@ -296,31 +295,20 @@ export function Conta({ email, papel, recolhida = false, grande = false, onSair 
   )
 }
 
-// A barra lateral do computador. Na faixa de 768 a 1023 px ela já nasce
-// recolhida (64 px) só por CSS; de 1024 px em diante abre em 248 px, a menos
-// que a pessoa tenha recolhido (`recolhida`, guardado no navegador pela Casca).
+// A barra lateral do computador, clara como a do dashboard do Bootstrap. Fica
+// abaixo da barra do topo (56 px), que agora leva a marca. Na faixa de 768 a
+// 1023 px ela já nasce recolhida (64 px) só por CSS; de 1024 px em diante abre
+// em 248 px, a menos que a pessoa tenha recolhido (`recolhida`, guardado no
+// navegador pela Casca).
 export default function BarraLateral({ menu, ativo, avisos, consulta = '', papel, email, recolhida = false, onSair, onEscolher }) {
   return (
     <aside
       className={
-        'hidden shrink-0 bg-ink text-white transition-[width] duration-200 motion-reduce:transition-none md:block ' +
+        'hidden shrink-0 border-r border-line bg-white text-ink transition-[width] duration-200 motion-reduce:transition-none md:block ' +
         (recolhida ? 'w-16' : 'w-16 lg:w-[248px]')
       }
     >
-      <div className="sticky top-0 flex h-dvh flex-col">
-        <div
-          className={
-            'flex h-[60px] shrink-0 items-center gap-3 border-b border-white/10 px-3 ' +
-            (recolhida ? 'justify-center' : 'justify-center lg:justify-start lg:px-4')
-          }
-        >
-          <LogoMark size={28} tone="light" />
-          <div className={'min-w-0 leading-tight ' + (recolhida ? 'hidden' : 'hidden lg:block')}>
-            <p className="text-[15px] font-bold tracking-[-0.01em]">Trilha Viva</p>
-            <p className="text-[12.5px] text-ink-faint">Gestão</p>
-          </div>
-        </div>
-
+      <div className="sticky top-14 flex h-[calc(100dvh-3.5rem)] flex-col">
         <Tooltip.Provider>
           <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-4">
             <ListaMenu menu={menu} ativo={ativo} avisos={avisos} consulta={consulta} recolhida={recolhida} onEscolher={onEscolher} />

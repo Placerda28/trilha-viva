@@ -8,7 +8,7 @@ import Grafico from '../Grafico'
 import Kpi from '../Kpi'
 import Segmentos from '../Segmentos'
 import { moeda, numero } from '../formato'
-import { AGRUPAMENTOS, usePalco } from './comum'
+import { AGRUPAMENTOS, classeBotaoPequeno, usePalco } from './comum'
 
 // Visão do Palco: assinatura (MRR, ativos, churn, tempo médio, LTV), dinheiro do período,
 // funil dos testes de 3 e 7 dias e downloads do app. Sem valores para o membro da equipe.
@@ -19,7 +19,10 @@ export default function PalcoVisao() {
 
   return (
     <section>
-      <CabecalhoPagina titulo="Palco" texto="Assinaturas, testes grátis e downloads do aplicativo. Datas no horário de Brasília." comPeriodo />
+      <CabecalhoPagina titulo="Palco" texto="Assinaturas, testes grátis e downloads do aplicativo. Datas no horário de Brasília." comPeriodo
+        acoes={periodo.valido && !erro && dados ? (
+          <Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar os gráficos" tamanho="compacto" />
+        ) : null} />
       {!periodo.valido ? <p role="alert" className="text-[14px] text-signal-deep">{periodo.erro}</p>
         : erro ? <Aviso erro={erro} onTentar={tentar} />
         : !dados ? <Esqueleto /> : (
@@ -42,19 +45,18 @@ export default function PalcoVisao() {
 
             {dados.master && (
               <>
-                <h2 className="mt-8 text-[18px] font-bold">Dinheiro no período</h2>
+                <h2 className="mt-8 text-[20px] font-semibold text-ink">Dinheiro no período</h2>
                 <div className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">
                   <Kpi rotulo="Receita bruta" valor={moeda(dados.financeiro.receita)} detalhe={numero(dados.financeiro.cobrancas) + ' cobranças aprovadas'} />
                   <Kpi rotulo="Taxas do Mercado Pago" valor={moeda(dados.financeiro.taxas)} />
                   <Kpi rotulo="Estornos" valor={moeda(dados.financeiro.estornos)} />
                   <Kpi rotulo="Lucro" valor={moeda(dados.financeiro.lucro)} detalhe="Receita − taxas do MP − estornos" />
                 </div>
-                <Grafico serie={dados.serie_receita} titulo="Receita do Palco"
-                  acoes={<Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar receita" tamanho="compacto" />} />
+                <Grafico serie={dados.serie_receita} titulo="Receita do Palco" />
               </>
             )}
 
-            <h2 className="mt-8 text-[18px] font-bold">Testes grátis</h2>
+            <h2 className="mt-8 text-[20px] font-semibold text-ink">Testes grátis</h2>
             <p className="mt-1 text-[13px] text-ink-muted">Testes que começaram no período e quantos já pagaram alguma vez.</p>
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               {[['3', 'Teste de 3 dias', 'Com ou sem conta'], ['7', 'Teste de 7 dias', 'Com o pacote de VS']].map(([tipo, titulo, sub]) => {
@@ -62,9 +64,9 @@ export default function PalcoVisao() {
                 return (
                   <div key={tipo} className="rounded-md border border-line bg-white p-4 sm:p-5">
                     <p className="text-[13.5px] text-ink-muted">{titulo} · {sub}</p>
-                    <p className="figs mt-1.5 text-[28px] font-bold leading-none">{t.conversao.toLocaleString('pt-BR')}%</p>
-                    <p className="figs mt-2 text-[13px]">{numero(t.compraram)} compraram de {numero(t.iniciados)} que testaram</p>
-                    <Link href={`/gestao/palco/leads-${tipo}-dias${consulta}`} prefetch={false} className="mt-2 inline-flex min-h-11 items-center text-[14px] underline">Ver os leads</Link>
+                    <p className="figs mt-1.5 text-[24px] font-bold leading-none tracking-[-0.02em] text-ink sm:text-[28px]">{t.conversao.toLocaleString('pt-BR')}%</p>
+                    <p className="figs mt-3 text-[13px] text-ink-muted">{numero(t.compraram)} compraram de {numero(t.iniciados)} que testaram</p>
+                    <Link href={`/gestao/palco/leads-${tipo}-dias${consulta}`} prefetch={false} className={'mt-3 ' + classeBotaoPequeno}>Ver os leads</Link>
                   </div>
                 )
               })}

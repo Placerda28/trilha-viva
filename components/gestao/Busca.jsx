@@ -169,12 +169,12 @@ function CaixaBusca({ flutuante, aoEscolher, entradaRef, atalho }) {
 
   return (
     <div
-      className="relative min-w-0 flex-1"
+      className="group relative min-w-0 flex-1"
       onBlur={(e) => {
         if (flutuante && !e.currentTarget.contains(e.relatedTarget)) setFoco(false)
       }}
     >
-      <Icone nome="lupa" tamanho={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-muted" />
+      <Icone nome="lupa" tamanho={18} className={'pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ' + (flutuante ? 'text-white/60 group-focus-within:text-ink-muted' : 'text-ink-muted')} />
       <input
         ref={entradaRef}
         type="search"
@@ -194,14 +194,14 @@ function CaixaBusca({ flutuante, aoEscolher, entradaRef, atalho }) {
         placeholder={flutuante ? 'Buscar nome, e-mail ou celular' : 'Nome, e-mail ou celular'}
         className={
           flutuante
-            ? 'h-10 w-full rounded border border-transparent bg-paper pl-10 pr-3 text-[14px] text-ink placeholder:text-ink-muted focus:border-ink focus:bg-white focus:outline-none lg:pr-16'
+            ? 'h-9 w-full rounded border border-white/10 bg-white/10 pl-10 pr-3 text-[14px] text-white placeholder:text-white/55 focus:border-white focus:bg-white focus:text-ink focus:outline-none focus:placeholder:text-ink-muted lg:pr-16'
             : 'h-11 w-full rounded border border-line bg-paper pl-10 pr-3 text-[16px] text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none'
         }
       />
       {flutuante && (
         <kbd
           className={
-            'pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-sm border border-line bg-white px-1.5 py-0.5 font-sans text-[12px] text-ink-muted lg:block ' +
+            'pointer-events-none absolute right-2 top-1/2 hidden -translate-y-1/2 rounded-sm border border-white/20 px-1.5 py-0.5 font-sans text-[12px] text-white/60 group-focus-within:hidden lg:block ' +
             (texto ? 'lg:hidden' : '')
           }
         >
@@ -309,7 +309,7 @@ export function BuscaCelular() {
           ref={lupa}
           type="button"
           aria-label="Buscar pessoa"
-          className="grid h-11 w-11 place-items-center rounded text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
+          className="grid h-11 w-11 place-items-center rounded text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
         >
           <Icone nome="lupa" tamanho={20} />
         </button>

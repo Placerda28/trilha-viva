@@ -5,7 +5,7 @@ import { CabecalhoPagina } from '../Casca'
 import { Aviso, Esqueleto, Paginacao, Vazio } from '../Estados'
 import Segmentos from '../Segmentos'
 import { moeda, numero } from '../formato'
-import { NOMES_ESTADO, NOMES_PLANO, Tabela, diaIso, quando, usePalco } from './comum'
+import { NOMES_ESTADO, NOMES_PLANO, Tabela, classeBotaoPequeno, diaIso, quando, usePalco } from './comum'
 
 const FILTROS = [
   { id: '', rotulo: 'Todos' }, { id: 'ativa', rotulo: 'Ativos' }, { id: 'pagamento_recusado', rotulo: 'Pagamento recusado' },
@@ -33,13 +33,13 @@ export default function PalcoAssinantes() {
   return (
     <section>
       <CabecalhoPagina titulo="Assinantes do Palco" texto="Todas as assinaturas do Palco, da mais recente para a mais antiga." />
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Segmentos opcoes={FILTROS} valor={estado} onEscolher={(v) => { setEstado(v); setPagina(1) }} rotulo="Filtrar por situação" tamanho="compacto" />
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setQ(busca); setPagina(1) }}>
           <label className="sr-only" htmlFor="busca-assinantes">Buscar por e-mail</label>
           <input id="busca-assinantes" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por e-mail"
-            className="min-h-11 rounded border border-line bg-white px-3 text-[15px]" maxLength={80} />
-          <button className="btn-quiet min-h-11">Buscar</button>
+            className="h-11 min-w-0 rounded border border-line bg-white px-3 text-[15px] md:h-8 md:text-[13px]" maxLength={80} />
+          <button className={classeBotaoPequeno}>Buscar</button>
         </form>
       </div>
       {erro ? <Aviso erro={erro} onTentar={tentar} /> : !dados ? <Esqueleto /> : (

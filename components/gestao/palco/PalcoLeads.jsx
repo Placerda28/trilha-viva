@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { CabecalhoPagina } from '../Casca'
 import { Aviso, BaixarPlanilha, Esqueleto, Paginacao, Vazio } from '../Estados'
 import { numero } from '../formato'
-import { Tabela, quando, urlPalco, usePalco } from './comum'
+import { Tabela, classeBotaoPequeno, quando, urlPalco, usePalco } from './comum'
 
 const TEXTOS = {
   3: { titulo: 'Leads do teste de 3 dias', texto: 'Quem fez o teste de 3 dias, com ou sem conta. Ninguém aqui é cliente ainda, a menos que esteja marcado.' },
@@ -17,7 +17,7 @@ function Whats({ celular }) {
   if (!d) return '—'
   const local = d.startsWith('55') && d.length >= 12 ? d.slice(2) : d
   const texto = local.length === 11 ? `(${local.slice(0, 2)}) ${local.slice(2, 7)}-${local.slice(7)}` : local
-  return <a className="underline" href={'https://wa.me/55' + local} target="_blank" rel="noopener noreferrer">{texto}</a>
+  return <a className="inline-flex min-h-11 items-center underline md:min-h-0" href={'https://wa.me/55' + local} target="_blank" rel="noopener noreferrer">{texto}</a>
 }
 
 // Só a lista e a planilha: o envio pelo WhatsApp de vendas (W-API) entra quando ele for ligado.
@@ -38,20 +38,22 @@ export default function PalcoLeads({ tipo }) {
   ]
   return (
     <section>
-      <CabecalhoPagina titulo={TEXTOS[tipo].titulo} texto={TEXTOS[tipo].texto} comPeriodo />
+      <CabecalhoPagina titulo={TEXTOS[tipo].titulo} texto={TEXTOS[tipo].texto} comPeriodo
+        acoes={periodo.valido && !erro && dados?.total > 0 ? (
+          <div className="[&_button]:h-11 [&_button]:!px-3 [&_button]:!py-0 [&_button]:!text-[13px] [&_button]:hover:border-line [&_button]:hover:bg-mist [&_button]:hover:text-ink md:[&_button]:h-8 md:[&_button]:min-h-0">
+            <BaixarPlanilha href={urlPalco(visao, periodo, { q, formato: 'csv' })} />
+          </div>
+        ) : null} />
       <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setQ(busca); setPagina(1) }}>
         <label className="sr-only" htmlFor={'busca-' + visao}>Buscar por nome, e-mail ou WhatsApp</label>
         <input id={'busca-' + visao} value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nome, e-mail ou WhatsApp"
-          className="min-h-11 rounded border border-line bg-white px-3 text-[15px]" maxLength={80} />
-        <button className="btn-quiet min-h-11">Buscar</button>
+          className="h-11 min-w-0 rounded border border-line bg-white px-3 text-[15px] md:h-8 md:text-[13px]" maxLength={80} />
+        <button className={classeBotaoPequeno}>Buscar</button>
       </form>
       {!periodo.valido ? <p role="alert" className="text-[14px] text-signal-deep">{periodo.erro}</p>
         : erro ? <Aviso erro={erro} onTentar={tentar} /> : !dados ? <Esqueleto /> : (
           <div aria-busy={carregando} className={carregando ? 'opacity-60' : ''}>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="figs text-[13px] text-ink-muted">{numero(dados.total)} leads · {numero(dados.compraram)} compraram</p>
-              {dados.total > 0 && <BaixarPlanilha href={urlPalco(visao, periodo, { q, formato: 'csv' })} />}
-            </div>
+            <p className="figs mt-4 text-[13px] text-ink-muted">{numero(dados.total)} leads · {numero(dados.compraram)} compraram</p>
             {!dados.leads.length ? <Vazio titulo="Nenhum lead neste período" /> : (
               <Tabela colunas={colunas} linhas={dados.leads} chave={(l, i) => l.email + i} rotulo={TEXTOS[tipo].titulo} />
             )}

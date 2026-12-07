@@ -30,7 +30,10 @@ const CHAVE = 'gestao-barra-recolhida'
 
 // As telas que filtram por data (o resto não mostra o seletor). Cada tela nova
 // com período entra aqui quando ganha o ?de&ate.
-const COM_PERIODO = new Set(['/gestao', '/gestao/vendas', '/gestao/recuperacao', '/gestao/leads', '/gestao/registro', '/gestao/campanhas', '/gestao/downloads'])
+const COM_PERIODO = new Set([
+  '/gestao', '/gestao/vendas', '/gestao/recuperacao', '/gestao/leads', '/gestao/registro', '/gestao/campanhas', '/gestao/downloads',
+  '/gestao/palco', '/gestao/palco/cobrancas', '/gestao/palco/leads-3-dias', '/gestao/palco/leads-7-dias', '/gestao/palco/downloads', '/gestao/palco/uso',
+])
 // Sub-abas de Afiliados: o menu tem um item só, então o período vale pelo caminho.
 const COM_PERIODO_CAMINHO = new Set(['/gestao/afiliados', '/gestao/afiliados/dashboard', '/gestao/afiliados/financeiro'])
 
@@ -127,18 +130,9 @@ function CascaInterna({
   return (
     <AvisosContexto.Provider value={avisos}>
     <DetalheProvider>
-    <div className="flex min-h-dvh bg-paper font-sans text-ink">
-      <BarraLateral
-        menu={menu}
-        ativo={achado?.item.href}
-        consulta={consulta}
-        avisos={avisos}
-        papel={papel}
-        email={email}
-        recolhida={recolhida}
-        onSair={onSair}
-      />
-      <div className="min-w-0 flex-1">
+    {/* Molde do dashboard do Bootstrap: barra escura no topo, na largura toda,
+        e embaixo a barra lateral clara ao lado do conteúdo. */}
+    <div className="min-h-dvh bg-paper font-sans text-ink">
         <BarraTopo
           grupo={achado?.grupo}
           titulo={titulo || achado?.item.rotulo}
@@ -150,12 +144,25 @@ function CascaInterna({
           comPeriodo={COM_PERIODO.has(achado?.item.href) || COM_PERIODO_CAMINHO.has(ativo || caminho)}
           onSair={onSair}
         />
+      <div className="flex">
+      <BarraLateral
+        menu={menu}
+        ativo={achado?.item.href}
+        consulta={consulta}
+        avisos={avisos}
+        papel={papel}
+        email={email}
+        recolhida={recolhida}
+        onSair={onSair}
+      />
+      <div className="min-w-0 flex-1">
         {/* Sem <main> aqui: o layout raiz do site já entrega um (id="conteudo"). */}
         <div className="mx-auto w-full max-w-[1280px] px-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] pt-5 md:px-6 md:pb-10 md:pt-6">
           <h1 className="sr-only">{titulo || achado?.item.rotulo}</h1>
           {/* As telas atuais trazem o próprio espaço de cima; aqui ele sobra. */}
           <div className="[&>*:first-child]:!mt-0">{children}</div>
         </div>
+      </div>
       </div>
       <NavCelular
         menu={menu}
@@ -174,13 +181,18 @@ function CascaInterna({
   )
 }
 
-// Título da página e uma linha curta de explicação. No celular, o seletor de
-// período vem logo abaixo (no computador ele já está na barra do topo).
-export function CabecalhoPagina({ titulo, texto, comPeriodo = false }) {
+// Título da página, uma linha curta de explicação e, à direita, as `acoes` da
+// página (botões pequenos), no molde do cabeçalho do dashboard do Bootstrap.
+// No celular, o seletor de período vem logo abaixo (no computador ele já está
+// na barra do topo).
+export function CabecalhoPagina({ titulo, texto, acoes, comPeriodo = false }) {
   return (
-    <div className="mb-5 md:mb-6">
-      <h1 className="text-[24px] font-bold leading-[1.15] tracking-[-0.015em] text-ink">{titulo}</h1>
-      {texto && <p className="mt-1 text-[14.5px] text-ink-muted">{texto}</p>}
+    <div className="mb-5 border-b border-line pb-3 md:mb-6">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <h1 className="text-[24px] font-bold leading-[1.15] tracking-[-0.015em] text-ink md:text-[26px]">{titulo}</h1>
+        {acoes && <div className="flex flex-wrap items-center gap-2">{acoes}</div>}
+      </div>
+      {texto && <p className="mt-1 text-[14px] text-ink-muted">{texto}</p>}
       {comPeriodo && (
         <div className="mt-4 md:hidden">
           <PeriodoGlobal cheio />

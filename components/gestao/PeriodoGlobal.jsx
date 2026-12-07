@@ -100,20 +100,23 @@ function Seletor({ cheio }) {
           <button
             type="button"
             className={
-              'flex items-center gap-2 rounded border border-line bg-white px-3 text-[14px] font-semibold text-ink transition-colors duration-150 hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper ' +
-              (cheio ? 'h-11 w-full justify-between' : 'h-10')
+              'flex items-center gap-2 rounded border px-3 text-[14px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ' +
+              // Fora do celular ele mora na barra escura do topo: botão de contorno claro.
+              (cheio
+                ? 'h-11 w-full justify-between border-line bg-white text-ink hover:border-ink focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-paper'
+                : 'h-9 border-white/25 text-white hover:border-white hover:bg-white/10 focus-visible:ring-white/80')
             }
           >
             <span className="flex min-w-0 items-center gap-2">
-              <Icone nome="calendario" tamanho={18} className="shrink-0 text-ink-muted" />
+              <Icone nome="calendario" tamanho={18} className={'shrink-0 ' + (cheio ? 'text-ink-muted' : 'text-white/60')} />
               <span className="shrink-0">{p.rotulo}</span>
               {p.intervalo && (
-                <span className={'figs truncate font-normal text-ink-muted ' + (cheio ? '' : 'hidden xl:inline')}>
+                <span className={'figs truncate font-normal ' + (cheio ? 'text-ink-muted' : 'hidden text-white/60 xl:inline')}>
                   {p.intervalo}
                 </span>
               )}
             </span>
-            <Icone nome="baixo" tamanho={16} className="shrink-0 text-ink-muted" />
+            <Icone nome="baixo" tamanho={16} className={'shrink-0 ' + (cheio ? 'text-ink-muted' : 'text-white/60')} />
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>

@@ -38,26 +38,28 @@ export const NOMES_ESTADO = {
 }
 export const NOMES_PLANO = { mensal: 'Mensal', anual: 'Anual' }
 
+export const classeBotaoPequeno = 'inline-flex h-11 items-center justify-center rounded border border-line bg-white px-3 text-[13px] font-medium text-ink hover:bg-mist md:h-8'
+
 // Tabela no computador e lista no celular, com as mesmas colunas.
 export function Tabela({ colunas, linhas, chave, rotulo }) {
   return (
     <>
-      <div className="mt-3 hidden overflow-x-auto rounded border border-line bg-white md:block">
-        <table className="w-full text-left text-[14px]" aria-label={rotulo}>
+      <div className="mt-3 hidden overflow-x-auto md:block">
+        <table className="w-full bg-white text-left text-[13.5px] text-ink" aria-label={rotulo}>
           <thead className="border-b border-line text-[13px] text-ink-muted"><tr>
-            {colunas.map((c) => <th key={c.rotulo} scope="col" className={'px-4 py-3 ' + (c.direita ? 'text-right' : '')}>{c.rotulo}</th>)}
+            {colunas.map((c) => <th key={c.rotulo} scope="col" className={'px-3 py-2 font-semibold ' + (c.direita ? 'text-right' : '')}>{c.rotulo}</th>)}
           </tr></thead>
           <tbody className="divide-y divide-line">{linhas.map((l, i) => (
-            <tr key={chave(l, i)}>
-              {colunas.map((c) => <td key={c.rotulo} className={'px-4 py-3 align-top ' + (c.direita ? 'figs text-right' : 'break-words')}>{c.celula(l)}</td>)}
+            <tr key={chave(l, i)} className="even:bg-mist/40">
+              {colunas.map((c) => <td key={c.rotulo} className={'px-3 py-2 align-top ' + (c.direita ? 'figs text-right' : 'break-words')}>{c.celula(l)}</td>)}
             </tr>
           ))}</tbody>
         </table>
       </div>
-      <ul className="mt-3 divide-y divide-line rounded border border-line bg-white md:hidden" aria-label={rotulo}>{linhas.map((l, i) => (
-        <li key={chave(l, i)} className="space-y-1 px-4 py-3">
+      <ul className="mt-3 divide-y divide-line border-y border-line bg-white md:hidden" aria-label={rotulo}>{linhas.map((l, i) => (
+        <li key={chave(l, i)} className="space-y-1 px-3 py-2 even:bg-mist/40">
           {colunas.map((c) => (
-            <p key={c.rotulo} className="text-[14px]"><span className="text-[12px] text-ink-muted">{c.rotulo}: </span>{c.celula(l)}</p>
+            <p key={c.rotulo} className="text-[13.5px]"><span className="text-[12px] text-ink-muted">{c.rotulo}: </span>{c.celula(l)}</p>
           ))}
         </li>
       ))}</ul>

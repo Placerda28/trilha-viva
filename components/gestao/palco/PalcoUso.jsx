@@ -15,7 +15,10 @@ export default function PalcoUso() {
   const { dados, erro, carregando, periodo, tentar } = usePalco('uso', { agrupar })
   return (
     <section>
-      <CabecalhoPagina titulo="Uso do Palco" texto="Músicas do acervo abertas no aplicativo e quem está sem usar." comPeriodo />
+      <CabecalhoPagina titulo="Uso do Palco" texto="Músicas do acervo abertas no aplicativo e quem está sem usar." comPeriodo
+        acoes={periodo.valido && !erro && dados ? (
+          <Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar uso" tamanho="compacto" />
+        ) : null} />
       {!periodo.valido ? <p role="alert" className="text-[14px] text-signal-deep">{periodo.erro}</p>
         : erro ? <Aviso erro={erro} onTentar={tentar} /> : !dados ? <Esqueleto /> : (
           <div aria-busy={carregando} className={carregando ? 'opacity-60' : ''}>
@@ -23,10 +26,9 @@ export default function PalcoUso() {
               <Kpi rotulo="Músicas abertas no período" valor={numero(dados.musicas)} />
               <Kpi rotulo="Assinantes parados" valor={numero(dados.parados.length)} detalhe="Ativos, sem uso há 7 dias ou mais" />
             </div>
-            <Grafico serie={dados.serie} titulo="Músicas abertas por dia" formato="numero" unidade="músicas"
-              acoes={<Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar uso" tamanho="compacto" />} />
+            <Grafico serie={dados.serie} titulo="Músicas abertas por dia" formato="numero" unidade="músicas" />
             <section className="mt-6" aria-labelledby="parados">
-              <h2 id="parados" className="text-[18px] font-bold">Assinantes parados</h2>
+              <h2 id="parados" className="text-[20px] font-semibold text-ink">Assinantes parados</h2>
               <p className="mt-1 text-[13px] text-ink-muted">Bom momento para um contato antes que cancelem.</p>
               {!dados.parados.length ? <Vazio titulo="Ninguém parado" texto="Todos os assinantes ativos usaram o Palco nos últimos 7 dias." /> : (
                 <Tabela rotulo="Assinantes parados" linhas={dados.parados} chave={(p) => p.email}

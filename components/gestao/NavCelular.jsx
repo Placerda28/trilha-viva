@@ -66,7 +66,15 @@ export default function NavCelular({ menu, ativo, avisos, consulta = '', papel, 
                       </span>
                     )}
                   </span>
-                  {i.rotulo}
+                  {/* Rótulo curto na barra de baixo (cabe numa linha); o completo fica para leitor de tela. */}
+                  {i.curto ? (
+                    <>
+                      <span aria-hidden="true">{i.curto}</span>
+                      <span className="sr-only">{i.rotulo}</span>
+                    </>
+                  ) : (
+                    i.rotulo
+                  )}
                 </Link>
               </li>
             )
@@ -100,16 +108,16 @@ export default function NavCelular({ menu, ativo, avisos, consulta = '', papel, 
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/60 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 motion-reduce:animate-none md:hidden" />
           <DialogPrimitive.Content
             aria-describedby={undefined}
-            className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[86vw] flex-col bg-ink text-white duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left motion-reduce:animate-none md:hidden"
+            className="fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[86vw] flex-col bg-white text-ink duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left motion-reduce:animate-none md:hidden"
             style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
           >
             <DialogPrimitive.Title className="sr-only">Menu da gestão</DialogPrimitive.Title>
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-white/10 pl-4 pr-2">
+            <div className="flex h-14 shrink-0 items-center justify-between bg-ink pl-4 pr-2 text-white" data-tema="escuro">
               <div className="flex items-center gap-3">
                 <LogoMark size={28} tone="light" />
                 <div className="leading-tight">
                   <p className="text-[15px] font-bold tracking-[-0.01em]">Trilha Viva</p>
-                  <p className="text-[12.5px] text-ink-faint">Gestão</p>
+                  <p className="text-[12.5px] text-white/60">Gestão</p>
                 </div>
               </div>
               <DialogPrimitive.Close

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { Aviso } from '../Estados'
 import Kpi from '../Kpi'
 import { moeda, numero } from '../formato'
-import { usePalco } from './comum'
+import { classeBotaoPequeno, usePalco } from './comum'
 
 // O Palco no Painel geral: os números principais, com link para a Visão do Palco.
 // Se o banco do Palco falhar, só este bloco mostra o aviso; o resto do Painel segue.
@@ -14,9 +14,9 @@ export default function ResumoPalcoPainel() {
   const consulta = `?de=${periodo.de}&ate=${periodo.ate}`
   return (
     <section className="mt-8" aria-labelledby="painel-palco">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id="painel-palco" className="text-[18px] font-bold">Palco</h2>
-        <Link href={'/gestao/palco' + consulta} prefetch={false} className="inline-flex min-h-11 items-center text-[14px] underline">Ver a Visão do Palco</Link>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="painel-palco" className="text-[20px] font-semibold text-ink">Palco</h2>
+        <Link href={'/gestao/palco' + consulta} prefetch={false} className={classeBotaoPequeno}>Ver a Visão do Palco</Link>
       </div>
       {erro ? <Aviso erro={erro} onTentar={tentar} /> : !dados ? <p className="mt-3 text-[13px] text-ink-muted">Carregando o Palco…</p> : (
         <div className="mt-3 grid grid-cols-2 gap-4 lg:grid-cols-4">

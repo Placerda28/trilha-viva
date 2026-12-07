@@ -18,7 +18,10 @@ export default function PalcoDownloads() {
   const { dados, erro, carregando, periodo, tentar } = usePalco('downloads', { agrupar })
   return (
     <section>
-      <CabecalhoPagina titulo="Downloads do app" texto="Quantas vezes o instalador do Palco foi baixado. Contagem a partir de 07/12/2026." comPeriodo />
+      <CabecalhoPagina titulo="Downloads do app" texto="Quantas vezes o instalador do Palco foi baixado. Contagem a partir de 07/12/2026." comPeriodo
+        acoes={periodo.valido && !erro && dados ? (
+          <Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar downloads" tamanho="compacto" />
+        ) : null} />
       {!periodo.valido ? <p role="alert" className="text-[14px] text-signal-deep">{periodo.erro}</p>
         : erro ? <Aviso erro={erro} onTentar={tentar} /> : !dados ? <Esqueleto /> : (
           <div aria-busy={carregando} className={carregando ? 'opacity-60' : ''}>
@@ -26,12 +29,11 @@ export default function PalcoDownloads() {
               <Kpi rotulo="Downloads no período" valor={numero(dados.total)} />
               <Kpi rotulo="Este mês" valor={numero(dados.meses[0]?.total || 0)} />
             </div>
-            <Grafico serie={dados.serie} titulo="Downloads do instalador" formato="numero" unidade="downloads"
-              acoes={<Segmentos opcoes={AGRUPAMENTOS} valor={agrupar} onEscolher={setAgrupar} rotulo="Agrupar downloads" tamanho="compacto" />} />
+            <Grafico serie={dados.serie} titulo="Downloads do instalador" formato="numero" unidade="downloads" />
             {!dados.total && <Vazio titulo="Nenhum download neste período" />}
             <div className="mt-6 grid gap-6 lg:grid-cols-2">
               <section aria-labelledby="dl-origem">
-                <h2 id="dl-origem" className="text-[18px] font-bold">De onde vieram</h2>
+                <h2 id="dl-origem" className="text-[20px] font-semibold text-ink">De onde vieram</h2>
                 {!dados.origens.length ? <Vazio titulo="Sem downloads no período" /> : (
                   <Tabela rotulo="Downloads por origem" linhas={dados.origens} chave={(o) => o.origem + o.plataforma}
                     colunas={[{ rotulo: 'Origem', celula: (o) => NOME_ORIGEM[o.origem] || o.origem },
@@ -40,7 +42,7 @@ export default function PalcoDownloads() {
                 )}
               </section>
               <section aria-labelledby="dl-mes">
-                <h2 id="dl-mes" className="text-[18px] font-bold">Por mês</h2>
+                <h2 id="dl-mes" className="text-[20px] font-semibold text-ink">Por mês</h2>
                 {!dados.meses.length ? <Vazio titulo="Ainda sem downloads" /> : (
                   <Tabela rotulo="Downloads por mês" linhas={dados.meses} chave={(m) => m.mes}
                     colunas={[{ rotulo: 'Mês', celula: (m) => NOME_MES.format(new Date(m.mes + '-15T00:00:00Z')) },
