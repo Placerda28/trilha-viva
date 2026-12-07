@@ -1,6 +1,6 @@
 import TopoPalco from '@/components/palco/TopoPalco'
 import Planos from '@/components/palco/Planos'
-import { Duvidas, ParaQuemE, Recursos, Requisitos } from '@/components/palco/SecoesPalco'
+import { Duvidas, Pacote, ParaQuemE, Recursos, Requisitos } from '@/components/palco/SecoesPalco'
 import { duvidas } from '@/components/palco/dados'
 import { palcoEstado } from '@/lib/palco'
 import { OG_IMAGEM, site } from '@/lib/site'
@@ -37,6 +37,7 @@ export default function PalcoPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <TopoPalco emBreve={emBreve} />
       <Recursos />
+      <Pacote />
       <ParaQuemE />
       <Planos emBreve={emBreve} />
       <Requisitos />

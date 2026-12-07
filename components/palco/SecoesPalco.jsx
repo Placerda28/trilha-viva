@@ -1,5 +1,5 @@
 import { ListaSanfona } from '@/components/ds'
-import { EXTRAS, IMAGEM_PALCO, QUEM, RECURSOS, REQUISITOS, duvidas } from './dados'
+import { EXTRAS, PACOTE, QUEM, RECURSOS, REQUISITOS, duvidas } from './dados'
 
 // Seções de texto da vitrine /palco (MUDANÇAS §9): recursos, para quem é,
 // requisitos e dúvidas. Servidor, sem estado. A de planos fica em Planos.jsx.
@@ -17,12 +17,8 @@ export function Recursos() {
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-10 gap-y-12">
         {RECURSOS.map((r) => (
           <figure key={r.t} className="m-0 flex flex-col gap-4">
-            <div
-              role="img"
-              aria-label={r.alt}
-              className="aspect-[16/10] border border-ink bg-ink bg-no-repeat"
-              style={{ backgroundImage: `url('${IMAGEM_PALCO}')`, backgroundSize: r.tam, backgroundPosition: r.pos }}
-            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={r.img} alt={r.alt} width="1176" height="882" loading="lazy" decoding="async" className="block aspect-[4/3] h-auto w-full border border-ink bg-ink" />
             <figcaption className="flex flex-col gap-1.5">
               <h3 className="font-semi-condensed text-[22px] font-bold leading-[1.15]">{r.t}</h3>
               <p className="max-w-[520px] text-[16px] leading-[1.6] text-text-2 [text-wrap:pretty]">{r.d}</p>
@@ -38,6 +34,31 @@ export function Recursos() {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+// Faixa "Do pacote para o palco": a lista Minhas VS do site ao lado da
+// Biblioteca do Palco, para mostrar que o pacote já aparece no programa.
+export function Pacote() {
+  return (
+    <section aria-labelledby="h-pacote" className={`${SECAO} flex flex-col gap-10`}>
+      <div className="flex max-w-[760px] flex-col gap-3">
+        <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-3">Do pacote para o palco</p>
+        <h2 id="h-pacote" className={H2}>As VS do pacote já estão no Palco</h2>
+        <p className="max-w-[600px] text-[17px] leading-[1.6] text-text-2 [text-wrap:pretty]">
+          Entre no Palco com a mesma conta do site. As 2.000 VS do pacote aparecem na Biblioteca, prontas para tocar.
+        </p>
+      </div>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-10 gap-y-8">
+        {PACOTE.map((p) => (
+          <figure key={p.img} className="m-0 flex flex-col gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p.img} alt={p.alt} width="1176" height="882" loading="lazy" decoding="async" className="block aspect-[4/3] h-auto w-full border border-ink bg-ink" />
+            <figcaption className="text-[15px] font-[650]">{p.legenda}</figcaption>
+          </figure>
+        ))}
+      </div>
     </section>
   )
 }
