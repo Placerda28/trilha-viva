@@ -43,6 +43,7 @@ export const MENU = [
     itens: [
       { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp', icone: 'whatsapp', contador: 'whatsapp_esperando' },
       { href: '/gestao/instagram', rotulo: 'Instagram', icone: 'instagram', contador: 'instagram_esperando' },
+      { href: '/gestao/palco', rotulo: 'Palco', icone: 'downloads' },
     ],
   },
   {

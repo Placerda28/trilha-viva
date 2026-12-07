@@ -1,5 +1,7 @@
 # Setup: Vibe Coding Toolkit no site
 
+A integração de atendimento com o aplicativo está em [Relatos do Palco na Gestão](palco-gestao.md).
+
 - **Toolkit:** https://github.com/soumatheusgomes/vibe-coding-toolkit, revisão `de66fe3` (17/10/2026), prompt 12. Aplicado em 18/10/2026 na branch `organizacao`.
 - **Design e plano:** `docs/superpowers/specs/2026-10-18-organizacao-e-toolkit-design.md` e `docs/superpowers/plans/2026-10-18-organizacao-e-toolkit.md`.
 - **Máquina (18/10):** Windows 11, Node 24 (fnm), Next 15.5.26, rtk 1.0.1, graphify 0.9.92, Codex CLI 0.155.0. Clientes: Claude Code e Codex.

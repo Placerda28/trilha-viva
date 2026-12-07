@@ -13,14 +13,14 @@ export function useGestao(url, tentativa = 0) {
   useEffect(() => {
     if (!url) return undefined
     const controle = new AbortController()
-    setEstado((e) => ({ ...e, erro: '', carregando: true }))
+    setEstado((e) => ({ ...e, erro: '', statusErro: undefined, carregando: true }))
 
     fetch(url, { signal: controle.signal, cache: 'no-store' })
       .then(async (res) => {
         if (res.status === 404) throw Object.assign(new Error('sessao'), { tipo: 'sessao' })
         const dados = await res.json().catch(() => null)
         if (!res.ok || !dados?.ok) {
-          throw Object.assign(new Error('falha'), { tipo: 'falha', msg: dados?.erro })
+          throw Object.assign(new Error('falha'), { tipo: 'falha', msg: dados?.erro, status: res.status })
         }
         setEstado({ dados, erro: '', carregando: false })
       })
@@ -29,6 +29,7 @@ export function useGestao(url, tentativa = 0) {
         setEstado((e) => ({
           dados: e.dados,
           carregando: false,
+          statusErro: err.status,
           erro:
             err.tipo === 'sessao'
               ? 'sessao'
