@@ -43,7 +43,17 @@ export const MENU = [
     itens: [
       { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp', icone: 'whatsapp', contador: 'whatsapp_esperando' },
       { href: '/gestao/instagram', rotulo: 'Instagram', icone: 'instagram', contador: 'instagram_esperando' },
-      { href: '/gestao/palco', rotulo: 'Palco', icone: 'downloads' },
+    ],
+  },
+  {
+    grupo: 'Palco',
+    itens: [
+      { href: '/gestao/palco', rotulo: 'Visão do Palco', icone: 'painel' },
+      { href: '/gestao/palco/assinantes', rotulo: 'Assinantes', icone: 'clientes' },
+      { href: '/gestao/palco/mensalidades', rotulo: 'Mensalidades', icone: 'vendas' },
+      { href: '/gestao/palco/leads-7', rotulo: 'Leads teste 7 dias', icone: 'leads' },
+      { href: '/gestao/palco/leads-3', rotulo: 'Leads teste 3 dias', icone: 'leads' },
+      { href: '/gestao/palco/suporte', rotulo: 'Suporte', icone: 'alerta' },
     ],
   },
   {
