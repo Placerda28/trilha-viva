@@ -38,7 +38,7 @@ export default function BaixarPalco() {
           aria-labelledby="h-baixar"
           className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-[clamp(20px,4cqi,32px)] pb-[clamp(40px,5cqi,64px)] pt-[clamp(40px,6cqi,88px)]"
         >
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-dark-text-2">Palco · versão 1.1.5</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-dark-text-2">Palco · versão 1.1.6</p>
           <h1 id="h-baixar" className="font-semi-condensed max-w-[760px] text-[clamp(36px,5cqi,64px)] font-extrabold leading-[1] tracking-[-0.02em] [text-wrap:balance]">
             Baixar o Palco para Windows
           </h1>
