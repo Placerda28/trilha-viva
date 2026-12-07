@@ -1,17 +1,19 @@
+import { getDB } from '@/lib/d1'
 import { enviarRespostaPalco } from '@/lib/email'
+import { gravarRegistro } from '@/lib/gestao/registro'
 import { caminhoRelato, FalhaPalco, responderRelato } from '@/lib/gestao/palco'
 import { apiPalco, jsonPalco, rotaPalco } from '@/lib/gestao/palco-rota'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
-export const GET = rotaPalco(async (req, admin) => {
+export const GET = rotaPalco(async (req) => {
   const params = req.nextUrl.searchParams
   const id = params.get('id')
   const status = params.get('status') || 'novo'
   if (status !== 'novo' && status !== 'respondido') throw new FalhaPalco('Filtro inválido.', 400)
 
-  const chamar = apiPalco(req, admin.cliente.email)
+  const chamar = apiPalco()
   if (id !== null) return jsonPalco({ ok: true, relato: await chamar(caminhoRelato(id)) })
 
   const busca = new URLSearchParams({ status })
@@ -25,8 +27,9 @@ export const POST = rotaPalco(async (req, admin) => {
   const resultado = await responderRelato({
     id: corpo?.id,
     texto: corpo?.resposta,
-    chamar: apiPalco(req, admin.cliente.email),
+    chamar: apiPalco(),
     enviarEmail: enviarRespostaPalco,
   })
+  await gravarRegistro(getDB(), { quem: admin.cliente.email, acao: 'palco_relato_respondido', alvo: String(corpo?.id || '') })
   return jsonPalco({ ok: true, resultado })
 })

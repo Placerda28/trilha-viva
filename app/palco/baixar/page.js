@@ -6,7 +6,7 @@ import { site } from '@/lib/site'
 // (rota /baixar/windows, nome fixo: cada versão nova substitui a anterior).
 // O instalador ainda não tem assinatura digital, por isso o passo 2 explica o
 // aviso do Windows ("O Windows protegeu o computador").
-const URL_INSTALADOR = 'https://palco.trilha-viva.workers.dev/baixar/windows'
+const URL_INSTALADOR = 'https://palco.trilha-viva.workers.dev/baixar/windows?o=site' // ?o=site: a gestão conta de onde veio o download
 
 export const metadata = {
   title: 'Baixar o Palco para Windows',

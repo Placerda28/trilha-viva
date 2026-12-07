@@ -32,6 +32,14 @@
       "binding": "DB",
       "database_name": "trilha-viva",
       "database_id": "2dac1356-eb0b-432b-a3d2-1c5cbbb9c29c"
+    },
+    // Banco do Palco, lido pela gestão (assinantes, cobranças, testes, leads, downloads).
+    // As migrações dele ficam no repositório trilha-viva-palco: nunca rodar migração daqui.
+    {
+      "binding": "PALCO_DB",
+      "database_name": "palco-app",
+      "database_id": "dfb7df9f-75c4-4bf4-a387-ba736355de1a",
+      "migrations_dir": "migrations-palco-nao-usar"
     }
   ],
   // As variaveis (MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, RESEND_API_KEY, etc.)
@@ -46,6 +54,8 @@
     "WA_GRAPH_VERSION": "v26.0",
     "IG_PAGE_ID": "1368656562994626",
     "IG_ACCOUNT_ID": "17841429323970363",
-    "IG_GRAPH_VERSION": "v26.0"
+    "IG_GRAPH_VERSION": "v26.0",
+    // WhatsApp de vendas (W-API). "0" = desligado: nada sai nem entra. Ligar: docs/PLANO-GESTAO-UNIFICADA.md §7.
+    "WAPI_ATIVO": "0"
   }
 }

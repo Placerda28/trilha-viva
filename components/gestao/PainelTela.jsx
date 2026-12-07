@@ -6,6 +6,7 @@ import { CabecalhoPagina, useAvisosDaCasca } from './Casca'
 import { Aviso } from './Estados'
 import { agruparPara, hojeBrasilia } from './formato'
 import { useGestao } from './useGestao'
+import ResumoPalcoPainel from './palco/ResumoPalcoPainel'
 import { usePeriodo } from './usePeriodo'
 
 // A tela do Painel: lê o período da URL (usePeriodo), busca /api/gestao/painel
@@ -109,6 +110,7 @@ export default function PainelTela() {
         onAgrupar={setAgrupar}
         aoMudar={() => setTentativa((n) => n + 1)}
       />
+      <ResumoPalcoPainel />
     </div>
   )
 }

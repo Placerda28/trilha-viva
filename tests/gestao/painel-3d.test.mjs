@@ -9,14 +9,17 @@ import { consultarAvisos } from '../../lib/gestao/avisos.js'
 
 const ler = (caminho) => readFileSync(caminho, 'utf8').replace(/\r\n/g, '\n')
 
-test('menu agrupa itens na ordem pedida e atalho mantém Pedidos', () => {
+test('menu une Acervo e Palco na ordem pedida e atalho mantém Pedidos', () => {
   const fonte = ler('components/gestao/BarraLateral.jsx')
   const menu = runInNewContext(fonte.slice(fonte.indexOf('export const MENU = '), fonte.indexOf('// O número do item:')).replace('export const', 'const') + '; MENU')
-  assert.deepEqual(Array.from(menu, (g) => g.grupo), ['Visão geral', 'Vendas', 'Atendimento', 'Marketing', 'Acervo', 'Sistema'])
-  assert.deepEqual(Array.from(menu[1].itens, (i) => i.rotulo), ['Pedidos', 'Clientes', 'Cupons', 'Carrinhos'])
-  assert.deepEqual(Array.from(menu[2].itens, (i) => i.rotulo), ['WhatsApp', 'Instagram', 'Palco'])
-  assert.equal(menu[2].itens[2].href, '/gestao/palco')
-  assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['Campanhas', 'Leads VS grátis', 'Afiliados'])
+  assert.deepEqual(Array.from(menu, (g) => g.grupo), ['Visão geral', 'Acervo', 'Palco', 'Atendimento', 'Marketing', 'Sistema'])
+  assert.deepEqual(Array.from(menu[1].itens, (i) => i.rotulo), ['Pedidos', 'Clientes', 'Cupons', 'Carrinhos', 'Downloads das VS'])
+  assert.deepEqual(Array.from(menu[2].itens, (i) => i.rotulo),
+    ['Visão do Palco', 'Assinantes', 'Cobranças', 'Leads 3 dias', 'Leads 7 dias', 'Downloads do app', 'Uso', 'Suporte'])
+  assert.equal(menu[2].itens[0].href, '/gestao/palco')
+  assert.equal(menu[2].itens.find((i) => i.rotulo === 'Cobranças').soMaster, true)
+  assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['WhatsApp Suporte', 'Instagram'])
+  assert.deepEqual(Array.from(menu[4].itens, (i) => i.rotulo), ['WhatsApp Vendas', 'Campanhas', 'Leads VS grátis', 'Afiliados'])
   assert.equal(menu[1].itens[0].href, '/gestao/vendas')
   assert.equal(menu[1].itens[0].icone, 'vendas')
   assert.match(ler('components/gestao/NavCelular.jsx'), /const ATALHOS = \['painel', 'vendas', 'clientes', 'whatsapp'\]/)

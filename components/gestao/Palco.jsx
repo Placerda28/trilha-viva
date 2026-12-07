@@ -29,36 +29,6 @@ async function postar(url, corpo) {
   }
 }
 
-function ConfirmarSenha({ mensagem, onConfirmar }) {
-  const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState('')
-
-  async function confirmar(evento) {
-    evento.preventDefault()
-    const formulario = evento.currentTarget
-    const senha = new FormData(formulario).get('senha')
-    setEnviando(true)
-    setErro('')
-    formulario.reset()
-    const resultado = await postar(API + '/sessao', { senha })
-    setEnviando(false)
-    if (resultado.erro) setErro(resultado.erro)
-    else onConfirmar()
-  }
-
-  return (
-    <form onSubmit={confirmar} className="mt-5 max-w-md space-y-3 rounded border border-line bg-white p-4">
-      <p className="text-ink-muted">{mensagem}</p>
-      <label className="block">
-        Senha da Gestão
-        <input className={campo + ' mt-1'} name="senha" type="password" autoComplete="current-password" required maxLength={1024} />
-      </label>
-      <button className={botao} disabled={enviando}>{enviando ? 'Confirmando…' : 'Confirmar senha'}</button>
-      {erro && <Aviso erro={erro} onTentar={() => setErro('')} />}
-    </form>
-  )
-}
-
 export default function Palco() {
   const [status, setStatus] = useState('novo')
   const [cursores, setCursores] = useState([''])
@@ -84,7 +54,7 @@ export default function Palco() {
 
   return (
     <section aria-label="Relatos do Palco">
-      <CabecalhoPagina titulo="Palco" texto="Relatos de problema enviados pelo aplicativo. Datas no horário de Brasília." />
+      <CabecalhoPagina titulo="Suporte do Palco" texto="Relatos de problema enviados pelo aplicativo. Datas no horário de Brasília." />
       {id !== null ? (
         <Detalhe key={id} id={id} onVoltar={() => setId(null)} onConcluir={concluir} />
       ) : (
@@ -97,8 +67,7 @@ export default function Palco() {
             ))}
           </div>
           {mensagem && <p role="status" className="mt-4 text-ink">{mensagem}</p>}
-          {lista.statusErro === 401 ? <ConfirmarSenha mensagem={lista.erro} onConfirmar={tentar} />
-            : lista.erro ? <Aviso erro={lista.erro} onTentar={tentar} />
+          {lista.erro ? <Aviso erro={lista.erro} onTentar={tentar} />
             : lista.carregando ? <Esqueleto linhas={5} />
             : lista.dados?.relatos.length ? (
               <div className="mt-5 overflow-x-auto rounded border border-line bg-white">
@@ -143,7 +112,7 @@ function Detalhe({ id, onVoltar, onConcluir }) {
   const [enviando, setEnviando] = useState(false)
   const [falha, setFalha] = useState(null)
   const [textoEnviado, setTextoEnviado] = useState(null)
-  const { dados, erro, carregando, statusErro } = useGestao(API + '?' + new URLSearchParams({ id }), tentativa)
+  const { dados, erro, carregando } = useGestao(API + '?' + new URLSearchParams({ id }), tentativa)
   const relato = dados?.relato
   const tentar = () => setTentativa((n) => n + 1)
 
@@ -161,9 +130,7 @@ function Detalhe({ id, onVoltar, onConcluir }) {
   return (
     <div className="mt-5 space-y-4">
       <button type="button" className={botao} disabled={enviando} onClick={onVoltar}>Voltar aos relatos</button>
-      {statusErro === 401 || falha?.status === 401 ? (
-        <ConfirmarSenha mensagem={falha?.erro || erro} onConfirmar={() => { setFalha(null); tentar() }} />
-      ) : erro ? <Aviso erro={erro} onTentar={tentar} />
+      {erro ? <Aviso erro={erro} onTentar={tentar} />
         : !relato ? <Esqueleto linhas={4} />
         : (
           <article className="space-y-4 rounded border border-line bg-white p-4">

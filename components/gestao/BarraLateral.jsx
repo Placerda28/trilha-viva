@@ -30,25 +30,47 @@ export const MENU = [
     itens: [{ href: '/gestao', rotulo: 'Painel', icone: 'painel' }],
   },
   {
-    grupo: 'Vendas',
+    grupo: 'Acervo',
     itens: [
       { href: '/gestao/vendas', rotulo: 'Pedidos', icone: 'vendas' },
       { href: '/gestao/clientes', rotulo: 'Clientes', icone: 'clientes' },
       { href: '/gestao/cupons', rotulo: 'Cupons', icone: 'cupons' },
       { href: '/gestao/recuperacao', rotulo: 'Carrinhos', icone: 'carrinhos' },
+      { href: '/gestao/downloads', rotulo: 'Downloads das VS', icone: 'downloads' },
+    ],
+  },
+  {
+    // Palco (assinatura): dados lidos do D1 do Palco (lib/gestao/palco-dados.js).
+    // Cobranças é só do master: a rota também recusa o membro.
+    grupo: 'Palco',
+    itens: [
+      { href: '/gestao/palco', rotulo: 'Visão do Palco', icone: 'painel' },
+      { href: '/gestao/palco/assinantes', rotulo: 'Assinantes', icone: 'clientes' },
+      { href: '/gestao/palco/cobrancas', rotulo: 'Cobranças', icone: 'vendas', soMaster: true },
+      { href: '/gestao/palco/leads-3-dias', rotulo: 'Leads 3 dias', icone: 'leads' },
+      { href: '/gestao/palco/leads-7-dias', rotulo: 'Leads 7 dias', icone: 'leads' },
+      { href: '/gestao/palco/downloads', rotulo: 'Downloads do app', icone: 'downloads' },
+      { href: '/gestao/palco/uso', rotulo: 'Uso', icone: 'relogio' },
+      { href: '/gestao/palco/suporte', rotulo: 'Suporte', icone: 'alerta' },
     ],
   },
   {
     grupo: 'Atendimento',
     itens: [
-      { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp', icone: 'whatsapp', contador: 'whatsapp_esperando' },
+      { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp Suporte', icone: 'whatsapp', contador: 'whatsapp_esperando' },
       { href: '/gestao/instagram', rotulo: 'Instagram', icone: 'instagram', contador: 'instagram_esperando' },
-      { href: '/gestao/palco', rotulo: 'Palco', icone: 'downloads' },
     ],
   },
   {
     grupo: 'Marketing',
     itens: [
+      {
+        href: '/gestao/whatsapp-vendas',
+        rotulo: 'WhatsApp Vendas',
+        icone: 'whatsapp',
+        contador: 'whatsapp_vendas_esperando',
+        contadorTexto: ['conversa de vendas sem ler', 'conversas de vendas sem ler'],
+      },
       { href: '/gestao/campanhas', rotulo: 'Campanhas', icone: 'campanhas' },
       { href: '/gestao/leads', rotulo: 'Leads VS grátis', icone: 'leads' },
       {
@@ -59,10 +81,6 @@ export const MENU = [
         contadorTexto: ['pendência de afiliados (saque ou alerta)', 'pendências de afiliados (saques e alertas)'],
       },
     ],
-  },
-  {
-    grupo: 'Acervo',
-    itens: [{ href: '/gestao/downloads', rotulo: 'Downloads', icone: 'downloads' }],
   },
   {
     grupo: 'Sistema',

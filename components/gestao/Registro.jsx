@@ -50,6 +50,8 @@ export const ACOES = {
   cliente_bloqueado: 'bloqueou o cliente',
   cliente_liberado: 'liberou o cliente',
   whatsapp_respondido: 'respondeu no WhatsApp',
+  whatsapp_vendas_responder: 'respondeu no WhatsApp de vendas',
+  palco_relato_respondido: 'respondeu um relato do Palco',
   whatsapp_anexo: 'mandou anexo no WhatsApp',
   whatsapp_retomado: 'chamou de novo no WhatsApp (pago)',
   cliente_email_corrigido: 'corrigiu o e-mail do cliente para',
