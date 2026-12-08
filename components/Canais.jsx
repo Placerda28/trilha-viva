@@ -116,7 +116,13 @@ export default function Canais({
     // O AudioContext nasce no clique (o celular só libera som com gesto da pessoa).
     if (!ctx.current) {
       const AC = window.AudioContext || window.webkitAudioContext
-      ctx.current = new AC()
+      try {
+        ctx.current = new AC()
+      } catch {
+        // navegador sem Web Audio (ou bloqueado): avisa em vez de quebrar
+        setSemAudio(true)
+        return
+      }
       // iPhone: Web Audio respeita a chave do silencioso; "playback" toca como o <audio> tocava
       try {
         if (navigator.audioSession) navigator.audioSession.type = 'playback'
@@ -133,7 +139,8 @@ export default function Canais({
         canais.map((c) =>
           fetch(pasta + (c.arq || c.nome.toLowerCase()) + '.mp3')
             .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(String(r.status)))))
-            .then((b) => ac.decodeAudioData(b))
+            // Safari antigo (webkitAudioContext) só decodifica com callbacks, sem promessa
+            .then((b) => new Promise((ok, falha) => ac.decodeAudioData(b, ok, falha)))
             .catch(() => null)
         )
       )

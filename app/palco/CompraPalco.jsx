@@ -214,7 +214,7 @@ export default function CompraPalco({ acervo = false }) {
         className={styles.botao}>
         {estado === 'enviando' ? 'Abrindo pagamento…' : acervo ? 'Liberar as 2.000 VS' : 'Continuar para o pagamento'}
       </button>
-      <p className="text-center text-sm text-[#4d4d4d]">Pague com Pix ou cartão pelo Mercado Pago.</p>
+      <p className="text-center text-sm text-[#4d4d4d]">{acervo ? 'Pague com Pix ou cartão pelo Mercado Pago.' : 'Assinatura no cartão pelo Mercado Pago. Cancele quando quiser.'}</p>
       {erro && <p role="alert" className={styles.erro}>{erro}</p>}
     </div>
   )

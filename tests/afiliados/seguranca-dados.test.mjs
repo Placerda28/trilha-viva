@@ -71,7 +71,8 @@ test('CPF e Pix ficam mascarados para o afiliado e na ficha da Gestão; só "rev
   redeFalsa()
   entrarComo(c.db, c.A.email)
   const textos = []
-  for (const nome of ['vendas', 'ganhos', 'saques', 'pix']) textos.push(JSON.stringify(await (await (await AFIL(nome)).GET(req())).json()))
+  // vendas: o mês das vendas do cenário (sem ?mes, a rota usa o mês do relógio real)
+  for (const [nome, q] of [['vendas', '?mes=2026-11'], ['ganhos', ''], ['saques', ''], ['pix', '']]) textos.push(JSON.stringify(await (await (await AFIL(nome)).GET(req('GET', { url: `${HOST}/api/x${q}` }))).json()))
   textos.push(JSON.stringify(await dadosDoPainel(c.db, c.A.id, new Date('2026-12-30T15:00:00Z'))))
   const pix = JSON.parse(textos[3])
   assert.match(pix.pix.chave_mascarada, /\*/)

@@ -97,7 +97,7 @@ export default function BlocoPreco({
         <aside className="flex flex-[1_1_260px] flex-col gap-3 bg-surface p-[clamp(20px,3cqi,28px)]">
           <div className="flex flex-wrap items-center gap-2.5">
             <LogoMark size={24} tone="ink" />
-            <span className={`${TITULO_PEQUENO} text-text-3`}>Depois: o Palco</span>
+            <span className={`${TITULO_PEQUENO} text-text-3`}>{emBreve ? 'Depois: o Palco' : 'Palco para Windows, já disponível'}</span>
             {emBreve && <EmBreve />}
           </div>
           <h3 className="font-semi-condensed text-[22px] font-bold leading-[1.15]">Toque essas VS no culto com o Palco</h3>
@@ -116,7 +116,7 @@ export default function BlocoPreco({
             <>
               <p className="text-[14px] leading-[1.5] text-text-2">
                 <strong className="font-[650] text-ink tabular-nums">{PALCO_PRECO_MENSAL} por mês</strong> no cartão.{' '}
-                {tem ? 'Você testa 7 dias grátis.' : 'Teste grátis de 7 dias para quem tem o pacote.'}
+                {tem ? 'Você testa 7 dias grátis.' : 'Teste grátis de 3 dias, ou 7 com o pacote.'}
               </p>
               <Botao variante="link" href="/palco" className="self-start font-semibold">
                 Conhecer o Palco

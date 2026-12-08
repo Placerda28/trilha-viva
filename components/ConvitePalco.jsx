@@ -127,7 +127,7 @@ function Ficha({ emBreve, lancamento }) {
         <span className="text-[14px] text-text-3">
           {emBreve
             ? `Programa da Trilha Viva para tocar VS no culto. ${lancamento}.`
-            : 'Clique e guia no fone, partes e setlist. 7 dias grátis para quem tem o pacote.'}
+            : 'Clique e guia no fone, partes e setlist. 3 dias grátis, ou 7 com o pacote.'}
         </span>
       </span>
       <Icone nome="seta-direita" tamanho={20} traco={1.5} />

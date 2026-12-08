@@ -6,6 +6,14 @@ import { Icone } from '@/components/ds'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import Capa from '@/components/catalogo/Capa'
 import { detalheDaMusica, rotuloDaVersao } from './acervo-dados'
+import { ehPremium } from '@/lib/premium'
+
+// Selo "VS Premium", como no Palco: projeto completo do Ableton.
+const SeloPremium = () => (
+  <span className="mr-2 inline-block whitespace-nowrap rounded-tag bg-ink px-1.5 py-[3px] align-[1px] text-[11px] font-semibold uppercase leading-[1.2] tracking-[0.06em] text-white">
+    VS Premium
+  </span>
+)
 
 // Botão de baixar do desenho: contorno preto, vira preto no mouse. No celular só o ícone.
 const BOTAO =
@@ -99,6 +107,7 @@ export default function LinhaVS({ musica, baixado, acabou, preparando, onBaixar 
           {musica.title}
         </Link>
         <span className="text-[14px] tabular-nums text-text-3">
+          {ehPremium(musica.slug) && <SeloPremium />}
           {musica.artist}
           {detalhe && ` · ${detalhe}`}
         </span>

@@ -64,7 +64,7 @@ export const REQUISITOS = [
   ['Sistema', 'Windows 10 ou 11, 64 bits. iOS e Android em breve.'],
   ['Interface de áudio', 'Opcional. Com ela, o clique e a guia vão só para o fone e o resto vai para a mesa.'],
   ['Internet', 'Só para vincular à nuvem: a VS que você põe no setlist baixa e fica no computador. No culto, toca sem internet.'],
-  ['Computadores', 'Uma assinatura ativa até 2 computadores. Você troca em Minha conta.'],
+  ['Computadores', 'Uma assinatura ativa até 2 computadores. Você troca no próprio Palco, em Conta › Aparelhos.'],
 ]
 
 // Antes do lançamento não existe página de download nem "Me avise": a resposta do

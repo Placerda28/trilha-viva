@@ -330,18 +330,19 @@ test('falha 131026 que chega depois pelo webhook para o WhatsApp do lead; 131049
 
 test('"enviar agora" só adianta a data: nada sai na requisição e o robô manda na rodada seguinte', async () => {
   const s = montar()
-  s.lead(1, { etapaWa: 1, inicio: C0, proximoWa: '2026-12-30 14:30:00', etapaEmail: 2, proximoEmail: '2026-12-30 14:30:00' })
+  s.lead(1, { etapaWa: 1, inicio: C0, proximoWa: '2099-12-30 14:30:00', etapaEmail: 2, proximoEmail: '2099-12-30 14:30:00' })
   assert.equal(await enviarAgora(s.db, 1, 'whatsapp'), 'ok')
   assert.equal(s.meta.length, 0)
-  assert.ok(s.ler().proximo_whatsapp_em < '2026-12-30')
+  assert.ok(s.ler().proximo_whatsapp_em < '2099-12-30')
   assert.equal(await enviarAgora(s.db, 1, 'email'), 'ok')
   assert.equal(await enviarAgora(s.db, 99, 'email'), 'nao_encontrado')
   await pararLead(s.db, 1)
   assert.equal(await enviarAgora(s.db, 1, 'whatsapp'), 'nada_a_enviar')
   const t = montar()
-  t.lead(1, { etapaWa: 1, inicio: C0, proximoWa: '2026-12-30 14:30:00' })
+  t.lead(1, { etapaWa: 1, inicio: C0, proximoWa: '2099-12-30 14:30:00' })
   await enviarAgora(t.db, 1, 'whatsapp')
-  await t.rodar('2026-11-11T15:00:00Z')
+  // enviarAgora grava datetime('now') do relógio real: a rodada vem no dia seguinte, na janela de envio
+  await t.rodar(new Date(Date.parse(t.ler().proximo_whatsapp_em.slice(0, 10) + 'T15:00:00Z') + 86400000).toISOString()) // dia seguinte, 12h de Brasília
   assert.equal(t.meta[0].template.name, 'lead_vs_2')
 })
 

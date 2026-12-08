@@ -1,10 +1,10 @@
 import Link from 'next/link'
 import { Botao, BotaoCompra, Icone, MolduraAccent } from '@/components/ds'
-import { textoLancamento } from '@/lib/palco'
+import { PALCO_LANCADO, textoLancamento } from '@/lib/palco'
 import { primeiroNome } from '@/lib/conta-pagina'
 import TituloConta, { SecaoTitulo } from './TituloConta'
 
-// Início da conta (MUDANÇAS §7). Hoje o Palco só tem o estado "Em breve": não
+// Início da conta (MUDANÇAS §7). O Palco mostra "Disponível" ou "Em breve" (PALCO_LANCADO); não
 // há assinatura nem computadores no servidor. Os outros estados do desenho
 // (teste, ativo, recusado, cancelado) entram junto com esse backend.
 
@@ -78,17 +78,29 @@ function CartaoPalco({ temPacote }) {
           className="block h-full w-full object-cover"
         />
       </Link>
-      <Situacao className="border-field-border">Em breve</Situacao>
+      {PALCO_LANCADO ? (
+        <Situacao cheio>Disponível</Situacao>
+      ) : (
+        <Situacao className="border-field-border">Em breve</Situacao>
+      )}
       <p className="text-[15px] leading-[1.5] text-text-2">
-        {textoLancamento()}.{' '}
+        {PALCO_LANCADO ? 'App para tocar as VS ao vivo.' : `${textoLancamento()}.`}{' '}
         {temPacote
           ? 'Você ganha 7 dias grátis e as 2.000 VS já aparecem lá dentro.'
-          : 'Programa para tocar VS no culto, com clique e guia no fone.'}
+          : PALCO_LANCADO
+            ? 'Teste 3 dias grátis, ou 7 com o pacote.'
+            : 'Programa para tocar VS no culto, com clique e guia no fone.'}
       </p>
       <div className="mt-auto flex flex-wrap gap-2.5">
-        <Botao href="/palco#lista-de-espera" bloco>
-          Me avise no lançamento
-        </Botao>
+        {PALCO_LANCADO ? (
+          <Botao variante="compra" tamanho="md" href="/palco/baixar" bloco>
+            Baixe agora
+          </Botao>
+        ) : (
+          <Botao href="/palco#lista-de-espera" bloco>
+            Me avise no lançamento
+          </Botao>
+        )}
       </div>
     </section>
   )

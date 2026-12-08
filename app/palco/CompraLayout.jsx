@@ -44,7 +44,7 @@ export default function CompraLayout({ titulo, descricao, retorno = false, child
               <Link href="/termos">Termos de uso</Link>
               <Link href="/privacidade">Privacidade</Link>
             </nav>
-            <p>Trilha Viva — Pix ou cartão, processado pelo Mercado Pago</p>
+            <p>Trilha Viva — pagamento processado pelo Mercado Pago</p>
           </div>
         </div>
       )}

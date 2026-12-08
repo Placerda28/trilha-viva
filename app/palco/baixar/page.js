@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { Botao, Icone } from '@/components/ds'
 import { H2 } from '@/components/palco/SecoesPalco'
 import { site } from '@/lib/site'
@@ -26,7 +27,16 @@ const PASSOS = [
   },
   {
     t: 'Entre e comece o teste grátis',
-    d: 'Quem tem o pacote entra com o mesmo e-mail da compra e testa 7 dias, com as 2.000 VS lá dentro. Quem ainda não é cliente testa 3 dias. Para assinar, use Assinar agora dentro do Palco ou assine aqui no site.',
+    d: (
+      <>
+        Quem tem o pacote entra com o mesmo e-mail da compra e testa 7 dias, com as 2.000 VS lá dentro. Quem ainda não
+        é cliente testa 3 dias. Para assinar, use Assinar agora dentro do Palco ou{' '}
+        <Link href="/palco/assinar" className="inline-block py-2 font-semibold text-ink underline underline-offset-[3px]">
+          assine aqui no site
+        </Link>
+        .
+      </>
+    ),
   },
 ]
 
