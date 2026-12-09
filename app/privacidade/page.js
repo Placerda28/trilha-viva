@@ -111,7 +111,13 @@ const secoes = [
       <p>
         Usamos o Pixel da Meta e a API de Conversões da Meta (Facebook e Instagram) para saber
         quais anúncios trazem visitas e compras. Eles registram páginas visitadas, o início do
-        pagamento e a compra concluída, junto com cookies da Meta, endereço IP e navegador. O
+        pagamento e a compra concluída, junto com cookies da Meta, endereço IP e navegador.
+        Também registram a visita à página do Palco e os cliques em “Baixar para Windows”.
+        Para esses eventos do Palco, a API usa os identificadores dos cookies da Meta, quando
+        disponíveis, o endereço IP e o navegador. O link do instalador leva um código aleatório
+        da visita, guardado na aba do navegador, sem incluir esses dados no link. No servidor do
+        Palco, esse código fica ligado por até 7 dias a esses identificadores e à origem da
+        visita, para medir quais anúncios levam ao teste grátis e à assinatura do Palco. O
         e-mail, o telefone e o nome da compra só são enviados criptografados (hash SHA-256), nunca
         em texto aberto. Também guardamos a origem da visita (o link ou anúncio que trouxe você) e
         os identificadores da Meta do checkout, para medir quais anúncios vendem. O

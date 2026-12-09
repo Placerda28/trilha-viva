@@ -1,4 +1,5 @@
 import TopoPalco from '@/components/palco/TopoPalco'
+import { VisitaPalco } from '@/components/palco/RastreioPalco'
 import Planos from '@/components/palco/Planos'
 import { Duvidas, ParaQuemE, Recursos, Requisitos } from '@/components/palco/SecoesPalco'
 import { duvidas } from '@/components/palco/dados'
@@ -34,6 +35,7 @@ export default function PalcoPage() {
   }
   return (
     <div data-rodape-colado className="bg-white [container-type:inline-size]">
+      <VisitaPalco />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <TopoPalco emBreve={emBreve} />
       <Recursos />

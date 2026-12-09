@@ -1,7 +1,8 @@
-import { Botao, EmBreve, Icone } from '@/components/ds'
+import { EmBreve } from '@/components/ds'
 import { LogoMark } from '@/components/Logo'
 import { PALCO_PRECO_MENSAL, textoLancamento } from '@/lib/palco'
 import ListaEspera from './ListaEspera'
+import { BotaoBaixarPalco } from './RastreioPalco'
 import { ALT_PRINT, IMAGEM_PALCO } from './dados'
 
 // Topo escuro da vitrine /palco (MUDANÇAS §9). O cabeçalho escuro é o do layout
@@ -35,10 +36,7 @@ export default function TopoPalco({ emBreve }) {
             <ListaEspera lancamento={textoLancamento()} />
           ) : (
             <div className="flex flex-[0_1_380px] flex-col gap-3">
-              <Botao variante="compra" href="/palco/baixar" tamanho="xl">
-                <Icone nome="baixar" />
-                Baixar para Windows
-              </Botao>
+              <BotaoBaixarPalco />
               <p className="text-center text-[14px] text-dark-text-3">Windows 10 e 11, 64 bits · iOS e Android em breve</p>
               <p className="border-t border-dark-line pt-3 text-center text-[15px] leading-[1.5] text-dark-text-2">
                 7 dias grátis para quem tem o pacote, 3 dias para quem ainda não é cliente. Depois, {PALCO_PRECO_MENSAL} por mês.

@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Botao, Icone } from '@/components/ds'
+import { BotaoBaixarPalco } from '@/components/palco/RastreioPalco'
 import { H2 } from '@/components/palco/SecoesPalco'
 import { site } from '@/lib/site'
 
@@ -7,7 +7,6 @@ import { site } from '@/lib/site'
 // (rota /baixar/windows, nome fixo: cada versão nova substitui a anterior).
 // O instalador ainda não tem assinatura digital, por isso o passo 2 explica o
 // aviso do Windows ("O Windows protegeu o computador").
-const URL_INSTALADOR = 'https://palco.trilha-viva.workers.dev/baixar/windows?o=site' // ?o=site: a gestão conta de onde veio o download
 
 export const metadata = {
   title: 'Baixar o Palco para Windows',
@@ -53,10 +52,7 @@ export default function BaixarPalco() {
             Baixar o Palco para Windows
           </h1>
           <div className="flex max-w-[420px] flex-col gap-3">
-            <Botao variante="compra" href={URL_INSTALADOR} tamanho="xl">
-              <Icone nome="baixar" />
-              Baixar para Windows
-            </Botao>
+            <BotaoBaixarPalco instalador />
             <p className="text-center text-[14px] text-dark-text-3">Windows 10 e 11, 64 bits · cerca de 600 MB</p>
             <p className="text-center text-[14px] text-dark-text-3">iOS e Android em breve</p>
             <p className="text-center text-[14px] leading-[1.45] text-dark-text-3 lg:hidden">

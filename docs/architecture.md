@@ -35,6 +35,10 @@
 
 ## Páginas do Palco
 
+- `/palco` registra `ViewContent` (conteúdo `Palco`, categoria `palco`). Os botões “Baixar para Windows” da vitrine e de `/palco/baixar` registram `Lead` (conteúdo `Palco - download`). Cada clique mede intenção e tem seu próprio ID, inclusive quando a mesma pessoa clica nos dois botões.
+- `components/palco/RastreioPalco.jsx` usa `rastrear` do Pixel e envia o mesmo ID a `POST /api/palco/evento` com `keepalive`. O servidor usa `enviarEventoMeta`, `_fbp`, `_fbc`, IP e navegador. O link abre sem esperar o envio. As três rotas de compra abaixo continuam em `SEM_PIXEL`.
+- O link do instalador mantém `o=site` e recebe `v`, um código aleatório de 24 caracteres hexadecimais guardado na aba. No clique de `/palco/baixar`, `POST /api/palco/evento` também manda `v`, `_fbp`, `_fbc`, IP, navegador e a última origem de `tv_origem` para `POST {PALCO_API}/api/visita` do Worker do Palco (`lib/palco-visita.js`), com `Authorization: Bearer` e o segredo `PALCO_VISITA_TOKEN` (o mesmo valor nos dois Workers). Sem o segredo não envia; falha nunca chega ao visitante. Detalhes em [a proposta de atribuição da visita](proposta-visita-palco.md).
+
 - `/palco/assinar` oferece mensal e anual. `/palco/vs` vende o acervo vitalício para uso no Palco. O navegador consulta `GET /api/planos` no Worker do Palco e tem preços de reserva.
 - `NEXT_PUBLIC_PALCO_API` é variável pública de build (padrão `https://palco.trilha-viva.workers.dev`). O Worker precisa permitir os GET e POST JSON da origem do site e criar o checkout e receber o webhook do Mercado Pago.
 - O programa abre as páginas com `?t=`. Um script no HTML tira o ticket da URL com `history.replaceState` antes da hidratação. O navegador guarda o valor só em memória e o envia no JSON de `POST /api/assinatura/checkout` para o Worker do Palco. As rotas de compra e retorno usam `noindex`, `no-referrer` e ficam fora das rotinas de rastreamento.
