@@ -56,7 +56,7 @@ export function VisitaPalco() {
   return null
 }
 
-export function BotaoBaixarPalco({ instalador = false, children = 'Baixar para Windows', tamanho = 'xl', className }) {
+export function BotaoBaixarPalco({ instalador = false, children = 'Baixar para Windows', tamanho = 'xl', className, onClick }) {
   const [visita, setVisita] = useState(null)
   useEffect(() => {
     if (!instalador) return
@@ -85,7 +85,10 @@ export function BotaoBaixarPalco({ instalador = false, children = 'Baixar para W
       tamanho={tamanho}
       className={className}
       href={instalador ? linkInstaladorPalco(visita) : '/palco/baixar'}
-      onClick={() => enviar('download', caminho, instalador ? visita : undefined)}
+      onClick={() => {
+        enviar('download', caminho, instalador ? visita : undefined)
+        onClick?.()
+      }}
     >
       <Icone nome="baixar" />
       {children}

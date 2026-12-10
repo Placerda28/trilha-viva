@@ -103,5 +103,15 @@
     "sha256": "a04fab5f88bdc14fc533e076d8c5f34c09e451a2377f7fe9c416f29460a5509a",
     "bytes": 17188,
     "parts": 3
+  },
+  "palco-aviso.webp": {
+    "sha256": "45d73bd753c34f7cc29ba13672f3ee8706c2456f3a63f3ba564a2c95c823eab3",
+    "bytes": 100472,
+    "parts": 17
+  },
+  "palco-aviso@2x.webp": {
+    "sha256": "43116db4b14c37c2b3b282e393a7f174a045baa314cd8e05a4da6474cc555852",
+    "bytes": 233440,
+    "parts": 39
   }
 }

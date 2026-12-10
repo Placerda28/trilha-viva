@@ -2,6 +2,7 @@ import { getDB, getEnv } from '@/lib/d1'
 import { enviarLinkPalco } from '@/lib/email'
 import { enviarEventoMeta, lerCookiesMeta, lerOrigemVisita } from '@/lib/meta'
 import { responderPedidoLink } from '@/lib/palco-link'
+import { clienteAtual } from '@/lib/sessao'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -15,5 +16,6 @@ export function POST(req) {
     enviarMeta: enviarEventoMeta,
     meta: lerCookiesMeta(req),
     origem: lerOrigemVisita(req)?.ultimo,
+    contaAtual: clienteAtual,
   })
 }

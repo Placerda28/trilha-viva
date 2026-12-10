@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Aviso do Palco na conta, celular</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..800&amp;family=Source+Serif+4:wght@400..600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#c40f24}a:hover{color:#0d0d0d}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: #f2f3f5; font-family: Archivo, system-ui, sans-serif; color: #0d0d0d">
+
+<div aria-hidden="true">
+<header style="height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; background: #0d0d0d; color: #fff">
+<span style="display: flex; align-items: center; gap: 10px"><svg width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="14" fill="#fff"/><g fill="#0d0d0d"><rect x="5" y="10" width="2" height="8"/><rect x="8.5" y="7" width="2" height="14"/><rect x="12" y="9" width="2" height="10"/><rect x="15.5" y="6" width="2" height="16" fill="#e5152d"/><rect x="19" y="9" width="2" height="10"/><rect x="22" y="11" width="2" height="6"/></g></svg><span style="font-weight: 800; font-size: 19px; letter-spacing: -0.03em">Trilha Viva</span></span>
+<span style="font-size: 14px; font-weight: 600">Minha conta</span>
+</header>
+<div style="padding: 24px 20px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.028em">Olá, Marcos</p>
+<div style="background: #fff; border: 1px solid #e0e2e6; border-radius: 10px; height: 120px"></div>
+<div style="background: #fff; border: 1px solid #e0e2e6; border-radius: 10px; height: 120px"></div>
+<div style="background: #fff; border: 1px solid #e0e2e6; border-radius: 10px; height: 160px"></div>
+</div>
+</div>
+
+<div style="position: absolute; inset: 0; background: rgba(13,13,13,0.62)"></div>
+
+<div role="dialog" aria-modal="true" aria-labelledby="aviso-titulo" style="position: absolute; left: 0; right: 0; bottom: 0; background: #0d0d0d; color: #fff; border-radius: 14px 14px 0 0; padding: 20px 20px 28px; display: flex; flex-direction: column; gap: 16px">
+<button aria-label="Fechar aviso" style="position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border: 0; background: none; color: rgba(255,255,255,0.75); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+
+<img src="palco-ao-vivo.webp" alt="Tela Ao Vivo do Palco com setlist, partes da música, mesa de canais e pad" style="display: block; width: 100%; aspect-ratio: 1920 / 988; object-fit: cover; border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; box-sizing: border-box">
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; background: #c40f24; color: #fff; font-size: 12.5px; font-weight: 700; padding: 4px 8px">Novo</span>
+<h2 id="aviso-titulo" style="margin: 0; font-size: 30px; line-height: 1.02; letter-spacing: -0.03em; font-weight: 800">O Palco chegou. Já dá para baixar.</h2>
+<p style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-size: 16px; line-height: 1.6; color: rgba(255,255,255,0.72)">O programa da Trilha Viva para tocar VS no culto, sem a complicação de uma DAW. Suas 2.000 VS já aparecem lá dentro, prontas para o setlist.</p>
+<p style="margin: 0; display: flex; gap: 10px; align-items: baseline; font-size: 15px; font-weight: 700"><span style="flex: none; width: 9px; height: 9px; background: #ff5566"></span>Para você, que tem o pacote: 7 dias grátis.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<a href="#" style="height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 4px; background: #c40f24; color: #fff; font-size: 15px; font-weight: 600; text-decoration: none">Mandar o link para o meu computador</a>
+<a href="#" style="height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 15px; font-weight: 600; text-decoration: none">Ver como funciona</a>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.45; color: rgba(255,255,255,0.6)">O link vai para o e-mail da sua conta. Palco para Windows 10 e 11. Android e iOS em breve.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"cliente":{"editor":"enum","options":["com pacote","sem pacote"],"default":"com pacote"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const semPacote = (this.props.cliente ?? 'com pacote') === 'sem pacote';
+return { trialLine: semPacote ? 'Teste grátis de 3 dias. Depois, R$ 19,90 por mês.' : 'Para você, que tem o pacote: 7 dias grátis.' };
+}
+}
+</script>
+</body>
+</html>

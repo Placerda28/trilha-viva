@@ -4,6 +4,16 @@ Só o que ainda está aberto. O detalhe de cada frente fica em `tasks/arquivo/`,
 
 Os itens marcados "conferir" vieram de frentes antigas e podem já ter sido resolvidos por trabalho posterior. Confirme antes de agir e apague o que já estiver feito.
 
+## Aviso do Palco na área do cliente (10/12/2026, branch `aviso-palco`)
+Design em `docs/design-aviso-palco/`. Componente `components/conta/AvisoPalco.jsx`, só em `/minha-conta` (início).
+Decisões do Paulo: situação do Palco lida do D1 do Palco (`/api/conta/palco`, só leitura); "não mostrar por 30 dias" só no navegador (localStorage `tv_aviso_palco`).
+Mudança de plano: o botão "Mandar o link" manda `{ conta: true }` para `/api/palco/link`; o e-mail vem da sessão e o login substitui o Turnstile (limites por hora continuam). Testes em `tests/checkout/palco-link.test.mjs`.
+- [x] Etapa 1 (local, prévia `/dev-acervo?pagina=inicio`): com pacote mostra "7 dias"; `estado=sem-pacote` mostra "3 dias"; `estado=palco-ativo` não mostra; Esc, X e clique fora fecham e gravam a data; recarregar não mostra; data de 31 dias atrás mostra de novo. Consulta do D1 rodada no banco real (só leitura): 6 contas contam como "tem Palco", e-mail fictício dá 0.
+- [x] Etapa 2 (local): no Windows, "Baixar o Palco" manda DownloadPalco pelo navegador e pelo servidor com o mesmo event_id, fecha e grava a data. No celular, sem login, "Mandar o link" mostra "Entre na sua conta de novo para receber o link." (401).
+- [x] Etapa 3 (local): contraste de todos os textos acima de 9:1; alvos de 44 px ou mais; Tab fica dentro da janela; foco começa no X; rolagem da página travada. P1 corrigido: em tela baixa (1366×680) a janela rola e a imagem fica em 40% da altura.
+- [ ] Publicar (só com OK do Paulo) e testar com conta real: e-mail do link chega em paulohenrique_ls@hotmail.com; Lead (palco_link_pc) e DownloadPalco no Testar eventos, uma vez cada; print do Paulo.
+- [ ] Testes que já falhavam antes deste trabalho (4): saque de afiliado, resumo do Palco na gestão (2), roteiro do Instagram.
+
 ## /palco para a campanha + eventos novos (10/12/2026)
 
 Branch `palco-campanha` (worktree `C:\dev\tv-palco-campanha`, saiu de `origin/main` 0d8c033). Design em `docs/design-palco/`.
