@@ -33,5 +33,30 @@
     "sha256": "b5bf9050b9fc385a5cd41b5ee4d8b91100299c98eedb0c74814d5b2d75e3f087",
     "bytes": 200826,
     "parts": 34
+  },
+  "palco-clique.webp": {
+    "sha256": "2add32e4131bf9fd64d8675f51954ff134daef204f8476d4b4093e4b46635ac8",
+    "bytes": 31118,
+    "parts": 6
+  },
+  "palco-partes.webp": {
+    "sha256": "2a03dc1149af46e72cde61c5a34e736c5a14186cbcf8ad9085facd3c566eb2fb",
+    "bytes": 50218,
+    "parts": 9
+  },
+  "palco-ao-vivo-960.webp": {
+    "sha256": "a2c0148574b0bf9e835b2ee957abd255502daf89f116085a2ceec8a9fe0f5943",
+    "bytes": 25728,
+    "parts": 5
+  },
+  "palco-clique-800.webp": {
+    "sha256": "7162ef8cccb947316670c36ce5195a472a7f0bddc14dde31d519c1b5c02696b8",
+    "bytes": 13600,
+    "parts": 3
+  },
+  "palco-partes-800.webp": {
+    "sha256": "39be8b0c0dc8ffc7a225229d62fa8f055f9ed819ca0c83a37bdd9addfa9b92cc",
+    "bytes": 19564,
+    "parts": 4
   }
 }

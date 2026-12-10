@@ -4,6 +4,27 @@ Só o que ainda está aberto. O detalhe de cada frente fica em `tasks/arquivo/`,
 
 Os itens marcados "conferir" vieram de frentes antigas e podem já ter sido resolvidos por trabalho posterior. Confirme antes de agir e apague o que já estiver feito.
 
+## /palco para a campanha + eventos novos (10/12/2026)
+
+Branch `palco-campanha` (worktree `C:\dev\tv-palco-campanha`, saiu de `origin/main` 0d8c033). Design em `docs/design-palco/`.
+
+- [x] Etapa 0: arquivos mapeados e critique da /palco atual (22/40; P0 = botão de baixar no celular).
+- [x] Paulo decidiu (10/12): download vira DownloadPalco; tabela no D1; prints recortados do Palco real em alta resolução (Etapa 3).
+- [x] Etapa 1 (local): formulário no topo, no fim e na barra fixa; Windows vê "Baixar e testar grátis". POST /api/palco/link no D1 (migrations/0031), 3/e-mail/h e 10/IP/h, e-mail `enviarLinkPalco`. 10 testes em tests/checkout/palco-link.test.mjs. Provado no D1 local: 3 linhas gravadas, 4º pedido = 429.
+- [x] Etapa 1 (real, 10/12): 0031 aplicada no D1 remoto (tabela nova). Prévia df3ddbc9 sem promover (produção seguiu na ba818b15); Paulo liberou trilha-viva.workers.dev no widget do Turnstile. Pedido real pelo celular do Paulo: linha 82b7d01b… gravada (UTM teste/claude, ip_hash, fbp), e-mail enviado em 1 s e recebido. O 4º pedido recusado foi provado no D1 local e nos testes (não repetido na prévia).
+- [x] Etapa 2 (código): download = DownloadPalco personalizado (fbq trackCustom + CAPI, mesma event_id), content_name palco_pagina / palco_instalador; /palco/baixar?pid= marca baixou_em e manda DownloadPalco palco_link_email só na 1ª abertura (servidor responde novo). Lead só no "Me mande o link". Provado local: novo:true e depois novo:false, baixou_em gravado. Testes 13/13; suíte 884/888 (as 4 falhas já existem no main).
+- [x] Etapa 2 (prova, 10/12): no Testar eventos (TEST98638, só na prévia) chegaram o ViewContent (Servidor, desduplicado com o navegador) e o DownloadPalco (Servidor). A Meta tinha bloqueado o DownloadPalco ("Ação necessária": evento personalizado novo precisa de confirmação). Paulo confirmou em Status do evento, e o DownloadPalco das 16:55 (58cbcdcb…) apareceu. A CAPI respondeu ok em todos os envios (diagnóstico temporário só na prévia c6870112; já removido do código).
+- [ ] Conferir: /palco/baixar aberto no celular (o link do e-mail pode ser aberto no celular) ainda mostra só o botão.
+- [ ] Etapa 2: Lead e DownloadPalco (navegador + CAPI, mesma event_id).
+- [x] Etapa 3 (local, 10/12): topo com texto novo e vídeo #video (youtube-nocookie só no clique), faixa de confiança, dores (#daw #clique #partes #tom #importar #acervo), #preco com requisitos ("Android e iOS: em breve."), FAQ "E se cair a internet no culto?". Prints reais do Palco (A Alegria do Senhor, 1600x1000) em assets/ (palco-clique, palco-partes). Conferido em 390 e 1440: 8 âncoras, sem rolagem lateral, console limpo. Lint ok, testes Palco 16/16.
+- [x] Paulo decidiu (10/12): corrigir font-read no site todo (tailwind.config.js: nome entre aspas). Antes a regra era inválida e todo texto font-read saía em Archivo; blog (.prose-tv), ui.jsx e afiliados passam a sair em Source Serif.
+- [ ] Desvios a relatar: no celular o vídeo fica abaixo do formulário (design: acima); o fundo do vídeo no celular é preto (design: branco); o print "partes" mostra compasso 2/4 (Paulo confirmou que está certo em 10/12).
+- [x] Etapa 4 (10/12): imagens com srcset (variantes 800/960 em assets/); Turnstile com error-callback (o formulário avisa em vez de repetir "Só um instante"). Prévia adebf170 (sem promover, TEST98638 só nela): Lighthouse celular, rodadas alternadas na mesma máquina, prévia 88/80/87 contra produção atual 62/79/63; acessibilidade 100 em todas. 360 px sem rolagem lateral; 15/15 alvos com 44 px ou mais; foco visível em todos (Tab real); reduced-motion presente; console limpo no build local. Suíte 884/888 (as 4 falhas já existem no main).
+- [x] Revisão do Codex (10/12, só leitura), conferida: corrigido (1) o pid sai do endereço antes do Pixel carregar, provado local (PageView sem pid, utm mantido); (2) event_id do Lead muda se o e-mail muda. Mantidos de propósito: baixou_em marcado ao abrir o link (é o que o prompt pede; leitor de e-mail sem JavaScript não marca); CAPI que falha depois da marcação não é reenviada (o Pixel do navegador ainda vai); tentativas que falham contam no limite (proteção contra abuso).
+- [ ] Nota: o Pixel da Meta é o maior peso de terceiros (cerca de 540 ms de bloqueio). Não mexi: carregar mais tarde perderia PageView de quem sai rápido do anúncio.
+- [ ] Nota: as rodadas de Lighthouse dispararam PageView/ViewContent do Pixel a partir de localhost e da prévia (ruído de teste).
+- [ ] Etapa 5: publicar e testar em produção.
+
 ## Checkout do Palco no site (24/11/2026)
 
 - [ ] Paulo: confirmar o endereço público do Worker. Se for diferente de `https://palco.trilha-viva.workers.dev`, ajustar `NEXT_PUBLIC_PALCO_API` nas variáveis de build da Cloudflare.

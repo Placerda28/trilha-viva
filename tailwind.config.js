@@ -76,7 +76,8 @@ module.exports = {
       fontFamily: {
         sans: ['Archivo Variable', 'system-ui', 'sans-serif'],
         display: ['Archivo Variable', 'system-ui', 'sans-serif'],
-        read: ['Source Serif 4 Variable', 'Georgia', 'serif'],
+        // Entre aspas: sem elas o "4" do nome invalida a regra e o texto cai em Archivo.
+        read: ['"Source Serif 4 Variable"', 'Georgia', 'serif'],
       },
       fontSize: {
         d1: ['clamp(42px, 7.4vw, 84px)', { lineHeight: '0.94', letterSpacing: '-0.035em', fontWeight: '800' }],

@@ -1,76 +1,47 @@
-// Textos e recortes da vitrine /palco (MUDANÇAS §9). Nada daqui muda com o estado
-// "em breve" / "lançado", exceto onde a função recebe `emBreve`.
+// Textos e recortes da vitrine /palco (MUDANÇAS §9 e campanha de 10/12/2026,
+// docs/design-palco). Nada daqui muda com o estado "em breve" / "lançado",
+// exceto onde a função recebe `emBreve`.
 
 export const IMAGEM_PALCO = '/img/palco-ao-vivo.webp' // 1908 x 980, print da Tela Ao Vivo v2 (06/12/2026)
 
-export const ALT_PRINT =
-  'Tela Ao Vivo do Palco tocando A Alegria do Senhor em Bm: as músicas do setlist em capas no alto, a onda com as partes Intro, Verso, Pré-refrão e Refrão, a mesa com 13 canais (CLICK TRACK e GUIDE) e o pad com as doze notas.'
+// Vídeo "Como usar o Palco" (YouTube, carregado só no clique).
+export const VIDEO_ID = '5BZp0lyCa1M'
 
-// Recorte do print: x0, y0, largura e altura em fração da imagem. Vira
-// background-size / background-position (a posição em % é relativa ao que sobra).
-const recorte = (x0, y0, w, h) => ({
-  tam: `${100 / w}% auto`,
-  pos: `${(x0 / (1 - w)) * 100}% ${(y0 / (1 - h)) * 100}%`,
-})
+// Prints reais da Tela Ao Vivo (1600 x 1000), tocando "A Alegria do Senhor" (10/12/2026).
+export const PRINTS = {
+  clique: {
+    src: '/img/palco-clique.webp',
+    srcSet: '/img/palco-clique-800.webp 800w, /img/palco-clique.webp 1600w',
+    alt: 'Mesa de canais do Palco: Click Track, Guide, Bass, Drums e guitarras, cada uma com fader, mudo e solo.',
+  },
+  partes: {
+    src: '/img/palco-partes.webp',
+    srcSet: '/img/palco-partes-800.webp 800w, /img/palco-partes.webp 1600w',
+    alt: 'Música A Alegria do Senhor no Palco, dividida em Intro, Verso 1, Refrão, Verso 2 e Interlúdio, com tom e onda.',
+  },
+}
 
-export const RECURSOS = [
-  {
-    t: 'A música dividida em partes',
-    d: 'Intro, verso, refrão, ponte. Pule para a parte que o ministro pedir ou repita o refrão quantas vezes precisar, sem perder o tempo.',
-    alt: 'Onda da música com as partes Intro, Verso, Pré-refrão e Refrão marcadas.',
-    ...recorte(0, 0, 0.45, 0.548),
-  },
-  {
-    t: 'Clique e guia no fone',
-    d: 'Cada instrumento num canal, com volume, mudo e solo. O clique e a guia saem só para o fone da equipe; o resto vai para a mesa.',
-    alt: 'Mesa de canais do Palco com BASS, CLICK TRACK, DRUMS, guitarras e GUIDE.',
-    ...recorte(0, 0.452, 0.45, 0.548),
-  },
-  {
-    t: 'Setlist do culto',
-    d: 'Monte a ordem do domingo antes e toque uma atrás da outra. Tom e andamento ficam salvos em cada música.',
-    alt: 'Setlist no alto da tela: as capas das músicas do culto, na ordem, com a que está tocando marcada.',
-    ...recorte(0, 0, 0.3, 0.365),
-  },
-  {
-    t: 'Pad para as transições',
-    d: 'Um pad no tom da música para preencher a oração e a passagem entre um louvor e outro.',
-    alt: 'Pad do programa com as doze notas, no tom de Eb.',
-    ...recorte(0.574, 0.505, 0.4, 0.487),
-  },
-]
-
-export const EXTRAS = [
-  { t: 'Tom e andamento', d: 'Mude o tom e o BPM da música inteira, com o clique acompanhando.' },
-  { t: 'Rampa', d: 'Um toque para baixar o volume aos poucos e terminar a música junto com a banda.' },
-  { t: 'Funciona sem internet', d: 'Depois de ativado, o Palco toca no culto mesmo sem sinal na igreja.' },
-]
-
-export const QUEM = [
-  { t: 'Quem roda a VS no culto.', d: 'Baterista, tecladista ou o técnico de som que solta a trilha e manda o clique para a banda.' },
-  { t: 'Ministro e líder de louvor.', d: 'Para montar o setlist do domingo e mudar o tom na hora.' },
-  { t: 'Igreja com banda pequena.', d: 'A trilha completa os instrumentos que faltam, com a guia avisando cada parte.' },
+export const CONFIANCA = [
+  'Funciona sem internet depois de ativado',
+  'Windows 10 e 11, em até 2 computadores',
+  'Suas VS ou as 2.000 da Trilha Viva',
+  'Feito para músico, não para técnico de som',
 ]
 
 export const INCLUSO = [
-  'Clique e guia no fone, o resto na mesa',
-  'Partes da música, setlist e pad',
-  'Tom e andamento em cada música',
-  'Funciona sem internet',
+  '7 dias grátis para quem tem o pacote, 3 dias para quem ainda não é cliente',
   'Até 2 computadores',
-]
-
-export const REQUISITOS = [
-  ['Sistema', 'Windows 10 ou 11, 64 bits. iOS e Android em breve.'],
-  ['Interface de áudio', 'Opcional. Com ela, o clique e a guia vão só para o fone e o resto vai para a mesa.'],
-  ['Internet', 'Só para vincular à nuvem: a VS que você põe no setlist baixa e fica no computador. No culto, toca sem internet.'],
-  ['Computadores', 'Uma assinatura ativa até 2 computadores. Você troca no próprio Palco, em Conta › Aparelhos.'],
+  'Cancele quando quiser',
 ]
 
 // Antes do lançamento não existe página de download nem "Me avise": a resposta do
 // Mac e do celular manda para a lista de espera.
 export function duvidas(emBreve) {
   return [
+    {
+      titulo: 'E se cair a internet no culto?',
+      conteudo: 'Nada muda. Depois de ativado, o Palco toca as VS do seu computador, sem depender de internet.',
+    },
     {
       titulo: 'Preciso ter o pacote para usar o Palco?',
       conteudo: 'Não. Sem o pacote você testa 3 dias grátis e importa as suas próprias VS. Com o pacote, o teste é de 7 dias e as 2.000 VS já aparecem dentro do Palco.',
@@ -80,10 +51,6 @@ export function duvidas(emBreve) {
       conteudo: 'Não. O pacote é um pagamento único pelas 2.000 VS. O Palco é uma assinatura de R$ 19,90 por mês pelo programa.',
     },
     {
-      titulo: 'Funciona sem internet?',
-      conteudo: 'Funciona. A internet só serve para vincular o Palco à nuvem: a VS que você põe no setlist baixa e fica no computador. No culto, ele toca sem internet.',
-    },
-    {
       titulo: 'Preciso de interface de áudio?',
       conteudo: 'Não é obrigatório. Com uma interface de áudio, você manda o clique e a guia só para o fone e o resto para a mesa de som.',
     },
@@ -91,7 +58,7 @@ export function duvidas(emBreve) {
       titulo: 'Funciona no iPhone, iPad ou Android?',
       conteudo: emBreve
         ? 'Ainda não. O Palco começa no Windows 10 e 11, 64 bits. Mac e celular vêm depois: na lista de espera, escolha onde você vai usar e avisamos quando a sua versão sair.'
-        : 'Ainda não. Por enquanto o Palco é para Windows 10 e 11, 64 bits. As versões para iOS e Android estão a caminho.',
+        : 'Ainda não. Por enquanto o Palco é para Windows 10 e 11, 64 bits. As versões para Android e iOS estão a caminho.',
     },
     {
       titulo: 'Como cancelo a assinatura?',

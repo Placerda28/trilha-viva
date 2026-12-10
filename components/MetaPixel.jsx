@@ -92,16 +92,18 @@ export default function MetaPixel() {
 // Dispara um evento do Pixel. O eventID é o que casa com o evento do servidor.
 // O código-base carrega depois que a página fica interativa; se o evento vier
 // antes disso, espera o fbq aparecer (até 5 s) em vez de se perder.
-export function rastrear(evento, dados, eventID) {
+// personalizado: evento que não é padrão da Meta (vai por trackCustom).
+export function rastrear(evento, dados, eventID, personalizado = false) {
   if (typeof window === 'undefined' || !site.metaPixelId) return
+  const metodo = personalizado ? 'trackCustom' : 'track'
   let tentativas = 0
   const vai = () => {
     if (!window.fbq) {
       if (tentativas++ < 50) setTimeout(vai, 100)
       return
     }
-    if (eventID) window.fbq('track', evento, dados || {}, { eventID })
-    else window.fbq('track', evento, dados || {})
+    if (eventID) window.fbq(metodo, evento, dados || {}, { eventID })
+    else window.fbq(metodo, evento, dados || {})
   }
   vai()
 }
