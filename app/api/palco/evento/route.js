@@ -1,5 +1,7 @@
+import { getDB } from '@/lib/d1'
 import { enviarEventoMeta, ipDoPedido, lerCookiesMeta } from '@/lib/meta'
 import { mesmaOrigem } from '@/lib/origem'
+import { marcarBaixou } from '@/lib/palco-link'
 import { eventoMetaPalco } from '@/lib/palco-meta'
 import { encaminharVisitaPalco } from '@/lib/palco-visita'
 import { COOKIE_ORIGEM, lerCookie, lerCookieOrigem } from '@/lib/rastreio'
@@ -24,12 +26,21 @@ export async function POST(req) {
   const meta = lerCookiesMeta(req)
   const ip = ipDoPedido(req)
   const ua = req.headers.get('user-agent')
+  const url = new URL(pedido.caminho, site.url).href
+
+  // Link do e-mail (/palco/baixar?pid=): só a primeira abertura do pedido conta (baixou_em).
+  if (pedido.acao === 'link') {
+    const novo = await marcarBaixou(getDB(), pedido.pid)
+    if (novo) await enviarEventoMeta({ nome: evento.nome, customData: evento.dados, id, url, ip, ua, ...meta })
+    return Response.json({ novo }, { headers: { 'Cache-Control': 'no-store' } })
+  }
+
   await Promise.all([
     enviarEventoMeta({
       nome: evento.nome,
       customData: evento.dados,
       id,
-      url: new URL(pedido.caminho, site.url).href,
+      url,
       ip,
       ua,
       ...meta,

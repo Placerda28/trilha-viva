@@ -1,40 +1,23 @@
-import { ListaSanfona } from '@/components/ds'
-import { EXTRAS, IMAGEM_PALCO, QUEM, RECURSOS, REQUISITOS, duvidas } from './dados'
+import { Icone, ListaSanfona } from '@/components/ds'
+import PacoteAcao from './PacoteAcao'
+import { CONFIANCA, PRINTS, duvidas } from './dados'
 
-// Seções de texto da vitrine /palco (MUDANÇAS §9): recursos, para quem é,
-// requisitos e dúvidas. Servidor, sem estado. A de planos fica em Planos.jsx.
-const SECAO = 'mx-auto w-full max-w-[1280px] px-[clamp(20px,4cqi,32px)] pt-[clamp(64px,8cqi,112px)]'
-const LADO_A_LADO = `${SECAO} flex flex-wrap gap-x-20 gap-y-8`
+// Seções de texto da vitrine /palco (campanha de 10/12/2026, docs/design-palco):
+// faixa de confiança, dores e dúvidas. Servidor, sem estado. O preço e os
+// requisitos ficam em Planos.jsx. scroll-mt-20 deixa a âncora abaixo do cabeçalho fixo.
+const SECAO = 'mx-auto w-full max-w-[1280px] px-[clamp(20px,4cqi,32px)]'
 export const H2 = 'font-semi-condensed text-[clamp(32px,4.4cqi,52px)] font-[750] leading-[1.02] tracking-[-0.02em] [text-wrap:balance]'
+const H3 = 'font-semi-condensed text-[22px] font-bold leading-[1.15] tracking-[-0.02em] [text-wrap:balance]'
+const TEXTO = 'font-read text-[17px] leading-[1.65] text-text-2 [text-wrap:pretty]'
 
-export function Recursos() {
+export function Confianca() {
   return (
-    <section aria-labelledby="h-faz" className={`${SECAO} flex flex-col gap-10`}>
-      <div className="flex max-w-[760px] flex-col gap-3">
-        <p className="text-[13px] font-semibold uppercase tracking-[0.08em] text-text-3">O que o Palco faz</p>
-        <h2 id="h-faz" className={H2}>Tudo o que o culto pede, numa tela só</h2>
-      </div>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,520px),1fr))] gap-x-10 gap-y-12">
-        {RECURSOS.map((r) => (
-          <figure key={r.t} className="m-0 flex flex-col gap-4">
-            <div
-              role="img"
-              aria-label={r.alt}
-              className="aspect-[16/10] border border-ink bg-ink bg-no-repeat"
-              style={{ backgroundImage: `url('${IMAGEM_PALCO}')`, backgroundSize: r.tam, backgroundPosition: r.pos }}
-            />
-            <figcaption className="flex flex-col gap-1.5">
-              <h3 className="font-semi-condensed text-[22px] font-bold leading-[1.15]">{r.t}</h3>
-              <p className="max-w-[520px] text-[16px] leading-[1.6] text-text-2 [text-wrap:pretty]">{r.d}</p>
-            </figcaption>
-          </figure>
-        ))}
-      </div>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-x-8 gap-y-6">
-        {EXTRAS.map((e) => (
-          <li key={e.t} className="flex flex-col gap-1.5 border-t border-ink pt-4">
-            <strong className="text-[17px] font-[650]">{e.t}</strong>
-            <span className="text-[15px] leading-[1.55] text-text-2">{e.d}</span>
+    <section aria-label="Por que o Palco" className="border-b border-line">
+      <ul className={`${SECAO} flex flex-col gap-3 py-6 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-x-8 sm:gap-y-4`}>
+        {CONFIANCA.map((c) => (
+          <li key={c} className="flex items-start gap-3 text-[16px] font-semibold leading-[1.4]">
+            <Icone nome="check" tamanho={18} traco={2} className="mt-0.5 flex-none text-red-text" />
+            {c}
           </li>
         ))}
       </ul>
@@ -42,40 +25,77 @@ export function Recursos() {
   )
 }
 
-export function ParaQuemE() {
+function Print({ print }) {
   return (
-    <section aria-labelledby="h-quem" className={LADO_A_LADO}>
-      <h2 id="h-quem" className={`${H2} flex-[1_1_300px]`}>Para quem é</h2>
-      <ul className="flex min-w-0 flex-[2_1_480px] flex-col border-b border-line">
-        {QUEM.map((q) => (
-          <li key={q.t} className="border-t border-line py-4 text-[17px] leading-[1.55] text-text-2">
-            <strong className="font-[650] text-ink">{q.t}</strong> {q.d}
-          </li>
-        ))}
-      </ul>
-    </section>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={print.src}
+      srcSet={print.srcSet}
+      sizes="(min-width: 1080px) 600px, calc(100vw - 40px)"
+      alt={print.alt}
+      width="1600"
+      height="1000"
+      loading="lazy"
+      decoding="async"
+      className="aspect-[16/10] h-auto w-full min-w-0 flex-[1_1_520px] rounded-lg border border-mist-deep bg-ink"
+    />
   )
 }
 
-export function Requisitos() {
+export function Dores() {
   return (
-    <section aria-labelledby="h-req" className={LADO_A_LADO}>
-      <h2 id="h-req" className={`${H2} flex-[1_1_300px]`}>Requisitos</h2>
-      <dl className="m-0 grid min-w-0 flex-[2_1_480px] grid-cols-[minmax(120px,max-content)_minmax(0,1fr)] border-t border-line text-[16px] leading-[1.5]">
-        {REQUISITOS.map(([nome, texto]) => (
-          <div key={nome} className="contents">
-            <dt className="border-b border-line py-3.5 pr-6 font-[650]">{nome}</dt>
-            <dd className="m-0 border-b border-line py-3.5 text-text-2">{texto}</dd>
+    <section aria-labelledby="h-dores" className="bg-mist">
+      <div className={`${SECAO} flex flex-col gap-9 py-[clamp(36px,7cqi,88px)] lg:gap-[72px]`}>
+        <h2 id="h-dores" className={`${H2} max-w-[18ch]`}>Feito para o que dá errado no domingo.</h2>
+
+        <article id="daw" className="flex scroll-mt-20 flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-12 lg:rounded-lg lg:bg-ink lg:p-12 lg:text-white">
+          <h3 className={`${H3} lg:flex-[1_1_360px] lg:text-[40px] lg:leading-[1.04]`}>Cansou de DAW cheia de botão?</h3>
+          <p className={`${TEXTO} lg:flex-[1_1_420px] lg:text-[19px] lg:text-dark-text-2`}>
+            O Palco não é programa de estúdio adaptado. Foi feito só para tocar VS ao vivo: abre, escolhe o setlist e dá o play. Pronto para o músico usar, sem curso de produção musical.
+          </p>
+        </article>
+
+        <article id="clique" className="flex scroll-mt-20 flex-wrap items-center gap-3 lg:gap-12">
+          <Print print={PRINTS.clique} />
+          <div className="flex flex-[1_1_360px] flex-col gap-3">
+            <h3 className={`${H3} lg:text-[31px]`}>O clique vazando para a igreja inteira?</h3>
+            <p className={TEXTO}>
+              Clique e guia vão só para o fone da banda. O resto da VS vai para a mesa. Com uma interface de áudio, a separação fica pronta em um minuto.
+            </p>
           </div>
-        ))}
-      </dl>
+        </article>
+
+        <article id="partes" className="flex scroll-mt-20 flex-wrap items-center gap-3 lg:flex-row-reverse lg:gap-12">
+          <Print print={PRINTS.partes} />
+          <div className="flex flex-[1_1_360px] flex-col gap-3">
+            <h3 className={`${H3} lg:text-[31px]`}>A banda se perdeu?</h3>
+            <p className={TEXTO}>A música vem dividida em partes. Um toque e você vai para o refrão ou repete a ponte, na hora certa.</p>
+            <h3 id="tom" className={`${H3} mt-6 scroll-mt-20 lg:text-[31px]`}>O cantor pediu outro tom?</h3>
+            <p className={TEXTO}>Mude o tom e o andamento antes de dar o play, sem abrir outro programa.</p>
+          </div>
+        </article>
+
+        <div className="grid gap-9 lg:grid-cols-2 lg:gap-6">
+          <article id="importar" className="flex scroll-mt-20 flex-col gap-3 lg:rounded-lg lg:border lg:border-line lg:bg-white lg:p-8">
+            <h3 className={`${H3} lg:text-[25px]`}>Já tem as suas VS?</h3>
+            <p className={TEXTO}>
+              Importe a pasta ou o ZIP, confira as faixas, dê nome, BPM e tom. Você não precisa comprar nada além do programa.
+            </p>
+          </article>
+          <article id="acervo" className="flex scroll-mt-20 flex-col gap-3 rounded-lg border border-line bg-white p-5 lg:p-8">
+            <h3 className={`${H3} lg:text-[25px]`}>Tem o pacote da Trilha Viva?</h3>
+            <p className={TEXTO}>As 2.000 VS aparecem sozinhas na Biblioteca do Palco, prontas para o setlist.</p>
+            <PacoteAcao />
+          </article>
+        </div>
+      </div>
     </section>
   )
 }
 
 export function Duvidas({ emBreve }) {
   return (
-    <section aria-labelledby="h-faq-palco" className={`${LADO_A_LADO} pb-[clamp(64px,8cqi,112px)]`}>
+    <section aria-labelledby="h-faq-palco" className={`${SECAO} flex flex-wrap gap-x-20 gap-y-8 py-[clamp(64px,8cqi,112px)]`}>
       <div className="flex flex-[1_1_300px] flex-col gap-3">
         <h2 id="h-faq-palco" className={H2}>Dúvidas sobre o Palco</h2>
       </div>

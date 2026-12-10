@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { BotaoBaixarPalco } from '@/components/palco/RastreioPalco'
+import { BotaoBaixarPalco, LinkDoEmail } from '@/components/palco/RastreioPalco'
 import { H2 } from '@/components/palco/SecoesPalco'
 import { site } from '@/lib/site'
 
@@ -42,6 +42,7 @@ const PASSOS = [
 export default function BaixarPalco() {
   return (
     <div data-rodape-colado className="bg-white [container-type:inline-size]">
+      <LinkDoEmail />
       <div data-tema="escuro" className="bg-ink text-white">
         <section
           aria-labelledby="h-baixar"

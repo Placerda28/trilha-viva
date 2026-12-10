@@ -13,22 +13,33 @@ export const CHAVE_TURNSTILE =
 // Estado pronto para um formulário. O token vale uma vez: `usar()` entrega o
 // atual e já pede outro, para a próxima tentativa (se o envio não der certo).
 // Uso: <Turnstile {...anti.props} />.
+// `falhou`: o widget deu erro (rede, domínio não liberado) e ainda não entregou token.
 export function useTurnstile() {
   const [token, setToken] = useState('')
   const [ciclo, setCiclo] = useState(0)
+  const [falhou, setFalhou] = useState(false)
   return {
     falta: Boolean(CHAVE_TURNSTILE && !token),
+    falhou,
     usar: () => {
       setToken('')
       setCiclo((c) => c + 1)
       return token
     },
-    props: { onToken: setToken, ciclo },
+    props: {
+      onToken: (t) => {
+        setToken(t)
+        if (t) setFalhou(false)
+      },
+      onErro: () => setFalhou(true),
+      ciclo,
+    },
   }
 }
 
 // onToken recebe o token (ou '' quando vence). Mude `ciclo` para pedir outro.
-export default function Turnstile({ onToken, ciclo = 0 }) {
+// onErro (opcional): o widget falhou; ele mesmo tenta de novo sozinho.
+export default function Turnstile({ onToken, onErro, ciclo = 0 }) {
   const caixa = useRef(null)
   const widget = useRef(null)
 
@@ -39,6 +50,7 @@ export default function Turnstile({ onToken, ciclo = 0 }) {
       appearance: 'interaction-only',
       callback: onToken,
       'expired-callback': () => onToken(''),
+      'error-callback': () => onErro?.(),
     })
   }
   // Navegação interna: o script já está na página, então desenha na montagem.

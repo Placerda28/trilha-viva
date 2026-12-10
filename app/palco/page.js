@@ -1,19 +1,22 @@
 import TopoPalco from '@/components/palco/TopoPalco'
 import { VisitaPalco } from '@/components/palco/RastreioPalco'
 import Planos from '@/components/palco/Planos'
-import { Duvidas, ParaQuemE, Recursos, Requisitos } from '@/components/palco/SecoesPalco'
+import { FimPedirLink } from '@/components/palco/AcoesPalco'
+import { BarraPedirLink } from '@/components/palco/PedirLink'
+import { Confianca, Dores, Duvidas } from '@/components/palco/SecoesPalco'
 import { duvidas } from '@/components/palco/dados'
 import { palcoEstado } from '@/lib/palco'
 import { OG_IMAGEM, site } from '@/lib/site'
 import { ldJson } from '@/lib/safe'
 
-// Vitrine do Palco (MUDANÇAS §9). Página ESTÁTICA: o estado "em breve" ou
-// "lançado" vem de lib/palco.js (lido no build) e quem está olhando só aparece
-// em PacoteAcao, que é de cliente. Não lê cookie nem searchParams. O cabeçalho
-// escuro é do layout (Header.jsx trata /palco*).
+// Vitrine do Palco (MUDANÇAS §9, campanha de 10/12/2026). Página ESTÁTICA: o
+// estado "em breve" ou "lançado" vem de lib/palco.js (lido no build) e o aparelho
+// de quem olha só aparece nos componentes de cliente. Não lê cookie nem
+// searchParams. O cabeçalho escuro é do layout (Header.jsx trata /palco*).
+// Âncoras para os anúncios: #video #daw #clique #partes #tom #importar #acervo #preco.
 const title = 'Palco, o programa da Trilha Viva para tocar VS no culto'
 const description =
-  'Clique e guia no fone, a música dividida em partes, pad e setlist. O Palco funciona sem internet e mostra as 2.000 VS do pacote Trilha Viva.'
+  'Sem a complicação de uma DAW: setlist, partes da música, tom e andamento numa tela só, com clique e guia só no fone da banda. Funciona sem internet.'
 
 export const metadata = {
   title,
@@ -38,11 +41,12 @@ export default function PalcoPage() {
       <VisitaPalco />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(ld) }} />
       <TopoPalco emBreve={emBreve} />
-      <Recursos />
-      <ParaQuemE />
+      <Confianca />
+      <Dores />
       <Planos emBreve={emBreve} />
-      <Requisitos />
       <Duvidas emBreve={emBreve} />
+      {!emBreve && <FimPedirLink />}
+      {!emBreve && <BarraPedirLink />}
     </div>
   )
 }

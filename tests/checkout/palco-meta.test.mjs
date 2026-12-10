@@ -19,8 +19,9 @@ test('a CAPI recebe o mesmo ID e os mesmos dados definidos para o Pixel do Palco
   })
   const casos = [
     ['visita', '/palco', 'ViewContent', { content_name: 'Palco', content_category: 'palco' }],
-    ['download', '/palco', 'Lead', { content_name: 'Palco - download' }],
-    ['download', '/palco/baixar', 'Lead', { content_name: 'Palco - download' }],
+    ['download', '/palco', 'DownloadPalco', { content_name: 'palco_pagina', content_category: 'palco' }],
+    ['download', '/palco/baixar', 'DownloadPalco', { content_name: 'palco_instalador', content_category: 'palco' }],
+    ['link', '/palco/baixar', 'DownloadPalco', { content_name: 'palco_link_email', content_category: 'palco' }],
   ]
   for (const [acao, caminho, nome, dados] of casos) {
     const evento = eventoMetaPalco(acao, caminho)
@@ -40,6 +41,8 @@ test('a CAPI recebe o mesmo ID e os mesmos dados definidos para o Pixel do Palco
     assert.equal(enviado.event_id, id)
     assert.deepEqual(enviado.custom_data, dados)
   }
+  assert.equal(eventoMetaPalco('download', '/palco').personalizado, true)
+  assert.equal(eventoMetaPalco('link', '/palco'), null)
   assert.equal(eventoMetaPalco('visita', '/palco/baixar'), null)
   for (const caminho of ROTAS_COMPRA_PALCO) {
     assert.equal(eventoMetaPalco('download', caminho), null)
