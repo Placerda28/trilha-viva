@@ -65,9 +65,9 @@
     "parts": 2
   },
   "palco-mesa-lr.webp": {
-    "sha256": "028bdf22a0a2e6a3241abc8a517a4dd07a483b136587524c9cef518ded3b7479",
-    "bytes": 14474,
-    "parts": 3
+    "sha256": "696aa92eb69df71fed1abf9413642774942c53a6ac92895061c143b442197c04",
+    "bytes": 36342,
+    "parts": 7
   },
   "palco-partes-v2-600.webp": {
     "sha256": "886d7cf5b5bc09dff3c92f483a381974ec3d8d1775bd0dafff0bac09ffe6f362",
@@ -75,9 +75,9 @@
     "parts": 5
   },
   "palco-partes-v2.webp": {
-    "sha256": "6108d799e525ffbeec5947296f904d897563951031c41fabb154677184ca8fee",
-    "bytes": 39008,
-    "parts": 7
+    "sha256": "0b98f28299096828d193c5fb955bd5f08815944db55349106da49c90cf3da3b2",
+    "bytes": 86878,
+    "parts": 15
   },
   "palco-tom-600.webp": {
     "sha256": "9ac173a3d3071930ccc7913b13a0c958454c7d690fbdcdc3f3d0f4d1bca16340",
@@ -85,8 +85,23 @@
     "parts": 3
   },
   "palco-tom.webp": {
-    "sha256": "e419898467f4f1abfdc119e8f9d2cc856f69260d020465540e609d26be05b871",
-    "bytes": 19640,
-    "parts": 4
+    "sha256": "4483bc1d1f6c58363cb4dcba95afce7d47b2769c1db478d2741f8c2aa438a7e7",
+    "bytes": 48662,
+    "parts": 9
+  },
+  "palco-mesa-lr-800.webp": {
+    "sha256": "082f49fd96f5e196bf701125a6e5b613d2300847bfb4e2797ab03edf1158fe6c",
+    "bytes": 14028,
+    "parts": 3
+  },
+  "palco-partes-v2-800.webp": {
+    "sha256": "bb221e455edcec117cd3d0f21d729e72ec0bea8ae6a9634f2a17750fc970ffa0",
+    "bytes": 35026,
+    "parts": 6
+  },
+  "palco-tom-800.webp": {
+    "sha256": "a04fab5f88bdc14fc533e076d8c5f34c09e451a2377f7fe9c416f29460a5509a",
+    "bytes": 17188,
+    "parts": 3
   }
 }
