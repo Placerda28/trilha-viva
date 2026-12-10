@@ -60,7 +60,7 @@ export function Dores() {
           <div className="flex flex-[1_1_360px] flex-col gap-3">
             <h3 className={`${H3} lg:text-[31px]`}>O clique vazando para a igreja inteira?</h3>
             <p className={TEXTO}>
-              Clique e guia vão só para o fone da banda. O resto da VS vai para a mesa. Com uma interface de áudio, a separação fica pronta em um minuto.
+              Clique e guia vão só para o fone da banda. O resto da VS vai para a mesa. Escolha o lado L, C ou R de cada faixa e, com uma interface de áudio, a separação fica pronta em um minuto.
             </p>
           </div>
         </article>
@@ -70,8 +70,14 @@ export function Dores() {
           <div className="flex flex-[1_1_360px] flex-col gap-3">
             <h3 className={`${H3} lg:text-[31px]`}>A banda se perdeu?</h3>
             <p className={TEXTO}>A música vem dividida em partes. Um toque e você vai para o refrão ou repete a ponte, na hora certa.</p>
-            <h3 id="tom" className={`${H3} mt-6 scroll-mt-20 lg:text-[31px]`}>O cantor pediu outro tom?</h3>
-            <p className={TEXTO}>Mude o tom e o andamento antes de dar o play, sem abrir outro programa.</p>
+          </div>
+        </article>
+
+        <article id="tom" className="flex scroll-mt-20 flex-wrap items-center gap-3 lg:gap-12">
+          <Print print={PRINTS.tom} />
+          <div className="flex flex-[1_1_360px] flex-col gap-3">
+            <h3 className={`${H3} lg:text-[31px]`}>O cantor pediu outro tom?</h3>
+            <p className={TEXTO}>Mude o tom e o andamento antes de dar o play, sem abrir outro programa. Click, guia e bateria ficam como estão.</p>
           </div>
         </article>
 

@@ -7,17 +7,22 @@ export const IMAGEM_PALCO = '/img/palco-ao-vivo.webp' // 1908 x 980, print da Te
 // Vídeo "Como usar o Palco" (YouTube, carregado só no clique).
 export const VIDEO_ID = '5BZp0lyCa1M'
 
-// Prints reais da Tela Ao Vivo (1600 x 1000), tocando "A Alegria do Senhor" (10/12/2026).
+// Prints reais da Tela Ao Vivo enviados pelo Paulo (10/12/2026), recortados em 16:10.
 export const PRINTS = {
   clique: {
-    src: '/img/palco-clique.webp',
-    srcSet: '/img/palco-clique-800.webp 800w, /img/palco-clique.webp 1600w',
-    alt: 'Mesa de canais do Palco: Click Track, Guide, Bass, Drums e guitarras, cada uma com fader, mudo e solo.',
+    src: '/img/palco-mesa-lr.webp',
+    srcSet: '/img/palco-mesa-lr-600.webp 600w, /img/palco-mesa-lr.webp 819w',
+    alt: 'Ajuste de uma faixa no Palco: nome, categoria, saída e lado L, C ou R, ao lado da mesa de canais.',
   },
   partes: {
-    src: '/img/palco-partes.webp',
-    srcSet: '/img/palco-partes-800.webp 800w, /img/palco-partes.webp 1600w',
-    alt: 'Música A Alegria do Senhor no Palco, dividida em Intro, Verso 1, Refrão, Verso 2 e Interlúdio, com tom e onda.',
+    src: '/img/palco-partes-v2.webp',
+    srcSet: '/img/palco-partes-v2-600.webp 600w, /img/palco-partes-v2.webp 752w',
+    alt: 'Setlist no Palco e a música dividida em partes marcadas (intro, verso, refrão, interlúdio) sobre a onda.',
+  },
+  tom: {
+    src: '/img/palco-tom.webp',
+    srcSet: '/img/palco-tom-600.webp 600w, /img/palco-tom.webp 864w',
+    alt: 'Janela Tom e andamento do Palco: tom B original com botões de menos e mais, e andamento de 50% a 150%.',
   },
 }
 
