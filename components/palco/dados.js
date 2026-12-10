@@ -7,21 +7,22 @@ export const IMAGEM_PALCO = '/img/palco-ao-vivo.webp' // 1908 x 980, print da Te
 // Vídeo "Como usar o Palco" (YouTube, carregado só no clique).
 export const VIDEO_ID = '5BZp0lyCa1M'
 
-// Prints reais da Tela Ao Vivo enviados pelo Paulo (10/12/2026), recortados em 16:10.
+// Prints reais da Tela Ao Vivo enviados pelo Paulo (10/12/2026), recortados em 16:10
+// e ampliados 2x com nitidez (scratchpad prints2/melhora.mjs).
 export const PRINTS = {
   clique: {
     src: '/img/palco-mesa-lr.webp',
-    srcSet: '/img/palco-mesa-lr-600.webp 600w, /img/palco-mesa-lr.webp 819w',
+    srcSet: '/img/palco-mesa-lr-800.webp 800w, /img/palco-mesa-lr.webp 1638w',
     alt: 'Ajuste de uma faixa no Palco: nome, categoria, saída e lado L, C ou R, ao lado da mesa de canais.',
   },
   partes: {
     src: '/img/palco-partes-v2.webp',
-    srcSet: '/img/palco-partes-v2-600.webp 600w, /img/palco-partes-v2.webp 752w',
+    srcSet: '/img/palco-partes-v2-800.webp 800w, /img/palco-partes-v2.webp 1504w',
     alt: 'Setlist no Palco e a música dividida em partes marcadas (intro, verso, refrão, interlúdio) sobre a onda.',
   },
   tom: {
     src: '/img/palco-tom.webp',
-    srcSet: '/img/palco-tom-600.webp 600w, /img/palco-tom.webp 864w',
+    srcSet: '/img/palco-tom-800.webp 800w, /img/palco-tom.webp 1728w',
     alt: 'Janela Tom e andamento do Palco: tom B original com botões de menos e mais, e andamento de 50% a 150%.',
   },
 }

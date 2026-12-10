@@ -23,7 +23,7 @@ Branch `palco-campanha` (worktree `C:\dev\tv-palco-campanha`, saiu de `origin/ma
 - [x] Revisão do Codex (10/12, só leitura), conferida: corrigido (1) o pid sai do endereço antes do Pixel carregar, provado local (PageView sem pid, utm mantido); (2) event_id do Lead muda se o e-mail muda. Mantidos de propósito: baixou_em marcado ao abrir o link (é o que o prompt pede; leitor de e-mail sem JavaScript não marca); CAPI que falha depois da marcação não é reenviada (o Pixel do navegador ainda vai); tentativas que falham contam no limite (proteção contra abuso).
 - [ ] Nota: o Pixel da Meta é o maior peso de terceiros (cerca de 540 ms de bloqueio). Não mexi: carregar mais tarde perderia PageView de quem sai rápido do anúncio.
 - [ ] Nota: as rodadas de Lighthouse dispararam PageView/ViewContent do Pixel a partir de localhost e da prévia (ruído de teste).
-- [ ] Etapa 5: publicar e testar em produção.
+- [x] Etapa 5 (10/12): PR #13 publicado (versão 347ad52c) e PR #14 com os prints do Paulo (versão 07f518d5). Produção conferida: âncoras, imagens, FAQ, /api/palco/evento 204, /api/palco/link recusa pedido vazio (400). Erro: `keep_vars: true` levou META_TEST_EVENT_CODE da prévia para a produção; Paulo apagou a variável no painel às 21:29 UTC. Regra: nunca subir prévia com `--var` neste Worker; se precisar, apagar a variável no painel antes do próximo deploy.
 
 ## Checkout do Palco no site (24/11/2026)
 
