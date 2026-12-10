@@ -164,6 +164,44 @@ test('produção sem chave do Turnstile falha fechada', async () => {
   assert.equal(emails.length, 0)
 })
 
+test('pedido da conta usa o e-mail da sessão, dispensa o Turnstile e exige login', async () => {
+  const { db, banco } = montar()
+  const conta = { contaAtual: async () => ({ email: 'Marcos@Conta.com', bloqueado: 0 }) }
+  const { opcoes, emails } = preparar({ ambiente: 'production', segredo: '', ...conta })
+  const r = await responderPedidoLink(req({ conta: true, email: 'outro@mal.com', eventoId: EVENTO }), { db, ...opcoes })
+  assert.equal(r.status, 200)
+  assert.equal(emails[0].para, 'marcos@conta.com')
+  assert.equal(banco.prepare('SELECT email FROM palco_link_pedidos').get().email, 'marcos@conta.com')
+
+  for (const contaAtual of [async () => null, async () => ({ email: 'x@y.com', bloqueado: 1 })]) {
+    const sem = preparar({ contaAtual })
+    const r2 = await responderPedidoLink(req({ conta: true, eventoId: EVENTO }), { db, ...sem.opcoes })
+    assert.equal(r2.status, 401)
+    assert.equal(sem.emails.length, 0)
+  }
+})
+
+test('palcoAtivo: teste em andamento, assinatura válida ou equipe contam; vencidos não', async () => {
+  const { palcoAtivo } = await import('../../lib/palco-conta.js')
+  const banco = new DatabaseSync(':memory:')
+  banco.exec(`CREATE TABLE usuarios (id INTEGER PRIMARY KEY, email TEXT, papel TEXT);
+    CREATE TABLE testes (usuario_id INTEGER PRIMARY KEY, tipo TEXT, inicio INTEGER, fim INTEGER);
+    CREATE TABLE assinaturas_mp (referencia TEXT PRIMARY KEY, usuario_id INTEGER, estado TEXT, valido_ate INTEGER);
+    INSERT INTO usuarios VALUES (1,'teste@x.com','cliente'),(2,'assina@x.com','cliente'),(3,'venceu@x.com','cliente'),
+      (4,'equipe@x.com','testador'),(5,'pendente@x.com','cliente');
+    INSERT INTO testes VALUES (1,'conta7',900,1100),(3,'conta3',100,500);
+    INSERT INTO assinaturas_mp VALUES ('a',2,'cancelada',2000),('b',3,'ativa',800),('c',5,'pendente',5000);`)
+  const db = { prepare: (sql) => ({ bind: (...v) => ({ first: async () => banco.prepare(sql).get(...v) }) }) }
+  const agora = 1000
+  assert.equal(await palcoAtivo(db, 'TESTE@x.com', agora), true)
+  assert.equal(await palcoAtivo(db, 'assina@x.com', agora), true)
+  assert.equal(await palcoAtivo(db, 'equipe@x.com', agora), true)
+  assert.equal(await palcoAtivo(db, 'venceu@x.com', agora), false)
+  assert.equal(await palcoAtivo(db, 'pendente@x.com', agora), false)
+  assert.equal(await palcoAtivo(db, 'ninguem@x.com', agora), false)
+  assert.equal(await palcoAtivo(null, 'teste@x.com', agora), null)
+})
+
 test('marcarBaixou preenche baixou_em uma vez e ignora pid inválido', async () => {
   const { db, banco } = montar()
   const { opcoes } = preparar()

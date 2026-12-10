@@ -3,6 +3,7 @@ import { songs } from '@/lib/catalog'
 import AcervoConta from '@/components/conta/AcervoConta'
 import AcervoSemAcesso from '@/components/conta/AcervoSemAcesso'
 import AjudaConta from '@/components/conta/AjudaConta'
+import AvisoPalco from '@/components/conta/AvisoPalco'
 import ContaChrome from '@/components/conta/ContaChrome'
 import DadosConta from '@/components/conta/DadosConta'
 import Inicio from '@/components/conta/Inicio'
@@ -57,7 +58,13 @@ function Pagina({ pagina, estado }) {
     case 'assinatura':
       return <PalcoConta pagina={pagina} temPacote={tem} />
     default:
-      return <Inicio nome="Ana Souza" temPacote={tem} usados={12} limite={30} />
+      // estado=palco-ativo: quem já usa o Palco não vê o aviso.
+      return (
+        <>
+          <Inicio nome="Ana Souza" temPacote={tem} usados={12} limite={30} />
+          <AvisoPalco temPacote={tem} email="ana.souza@gmail.com" palcoAtivo={estado === 'palco-ativo'} />
+        </>
+      )
   }
 }
 
