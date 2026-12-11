@@ -6,6 +6,8 @@ import { adminAtual } from '@/lib/gestao/permissao'
 import { exigirCliente } from '@/lib/conta-pagina'
 import AcervoConta from '@/components/conta/AcervoConta'
 import AcervoSemAcesso from '@/components/conta/AcervoSemAcesso'
+import AvisoPalco from '@/components/conta/AvisoPalco'
+import { PALCO_LANCADO } from '@/lib/palco'
 
 export const runtime = 'nodejs'
 // Lê o cookie da sessão, então é montada a cada visita. Por isso a página só
@@ -21,10 +23,17 @@ export const metadata = {
 export default async function MinhasVSPage() {
   const cliente = await exigirCliente()
   const [comprou, uso, admin] = await Promise.all([temCompra(cliente.id), usoDeHoje(cliente.id), adminAtual()])
-  if (!comprou) return <AcervoSemAcesso motivo={admin ? 'gestao' : 'sem-pacote'} />
+  // O login cai aqui: o aviso do Palco aparece nesta tela também, além do Início.
+  const aviso = PALCO_LANCADO && <AvisoPalco temPacote={comprou} email={cliente.email} />
+  if (!comprou) return <><AcervoSemAcesso motivo={admin ? 'gestao' : 'sem-pacote'} />{aviso}</>
   // A lista só aparece quando o mapa existe no balde: antes disso seria uma
   // parede de botões que não entregam nada.
   const pronto = b2Configurado() ? await acervoPronto() : false
-  if (!pronto) return <AcervoSemAcesso motivo="preparando" />
-  return <AcervoConta restam={uso.restam} limite={uso.limite} volta={quandoVolta()} admin={Boolean(admin)} />
+  if (!pronto) return <><AcervoSemAcesso motivo="preparando" />{aviso}</>
+  return (
+    <>
+      <AcervoConta restam={uso.restam} limite={uso.limite} volta={quandoVolta()} admin={Boolean(admin)} />
+      {aviso}
+    </>
+  )
 }
