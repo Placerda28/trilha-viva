@@ -36,7 +36,6 @@
     "WA_TESTE_PARA": "27996253839",
     "WA_TETO_DIA": "30",
     "WA_LEADS_TETO_DIA": "50",
-    // W-API (número de vendas): os segredos WAPI_INSTANCIA, WAPI_TOKEN e WAPI_WEBHOOK_CHAVE vão no painel.
     "WAPI_ATIVO": "1",
     "WAPI_LEADS": "0",
     "WAPI_POS_COMPRA": "0",
