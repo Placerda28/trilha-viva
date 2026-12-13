@@ -67,7 +67,8 @@ test('visita vai ao Worker do Palco só com segredo e código válido', async (t
   assert.equal(await encaminharVisitaPalco(dados, fetchImpl), false)
   assert.equal(pedido, undefined)
 
-  process.env.PALCO_VISITA_TOKEN = 'segredo-ficticio'
+  // Segredo gravado com quebra de linha no PowerShell (memória de 07/12) não pode estragar o cabeçalho.
+  process.env.PALCO_VISITA_TOKEN = 'segredo-ficticio\r\n'
   assert.equal(await encaminharVisitaPalco({ ...dados, visita: 'x&fbp=1' }, fetchImpl), false)
   assert.equal(pedido, undefined)
 
