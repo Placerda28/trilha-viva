@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { getDB, getEnv } from '@/lib/d1'
-import { configuracaoWapi, mensagemDoWebhook } from '@/lib/whatsapp-wapi'
+import { configuracaoWapi, mensagemDoWebhook, EVENTOS_MENSAGEM } from '@/lib/whatsapp-wapi'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -23,7 +23,7 @@ export async function POST(req) {
   if (!config.pronto || !mesmaChave(req.nextUrl.searchParams.get('chave'), config.chaveWebhook)) return nada()
 
   const corpo = await req.json().catch(() => null)
-  if (corpo?.event && corpo.event !== 'message.received') return Response.json({ ok: true })
+  if (corpo?.event && !EVENTOS_MENSAGEM.has(corpo.event)) return Response.json({ ok: true })
   const msg = mensagemDoWebhook(corpo, config.instancia)
   if (!msg) return Response.json({ ok: true })
 

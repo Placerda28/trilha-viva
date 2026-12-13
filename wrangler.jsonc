@@ -56,6 +56,6 @@
     "IG_ACCOUNT_ID": "17841429323970363",
     "IG_GRAPH_VERSION": "v26.0",
     // WhatsApp de vendas (W-API). "0" = desligado: nada sai nem entra. Ligar: docs/PLANO-GESTAO-UNIFICADA.md §7.
-    "WAPI_ATIVO": "0"
+    "WAPI_ATIVO": "1"
   }
 }
