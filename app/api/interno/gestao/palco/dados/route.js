@@ -50,7 +50,11 @@ export const GET = rotaPalco(async (req, admin) => {
   const db = palcoDB()
 
   let dados
-  if (visao === 'resumo') dados = await resumoPalco(db, periodo, agrupar)
+  if (visao === 'resumo') {
+    // Contas de teste da gestão (contatos_teste do site) ficam fora dos números do Palco.
+    const testes = await getDB().prepare("SELECT valor FROM contatos_teste WHERE tipo = 'email'").all()
+    dados = await resumoPalco(db, periodo, agrupar, undefined, (testes?.results || []).map((l) => l.valor))
+  }
   else if (visao === 'assinantes') dados = await listarAssinantes(db, { busca, estado: p.get('estado') || '', pagina })
   else if (visao === 'cobrancas') dados = await listarCobrancas(db, periodo, pagina)
   else if (visao === 'downloads') dados = await downloadsPalco(db, periodo, agrupar)
