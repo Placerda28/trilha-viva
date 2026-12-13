@@ -4,6 +4,8 @@ import { mesmaOrigem } from '@/lib/origem'
 import { cabecalhosPrivados, naoEncontrado, soAdmin } from '@/lib/gestao/permissao'
 import { gravarRegistro } from '@/lib/gestao/registro'
 import { gravarSaidaVendas, listarConversasVendas, marcarLidaVendas, totaisVendas } from '@/lib/gestao/whatsapp-vendas'
+import { consultarSequenciasVendas, lerRodadaWapi } from '@/lib/gestao/whatsapp-vendas-robo'
+import { lerEstadoWhatsapp } from '@/lib/gestao/whatsapp'
 import { configuracaoWapi, enviarTextoWapi, estadoWapi } from '@/lib/whatsapp-wapi'
 import { telefoneSemPais } from '@/lib/whatsapp-meta'
 
@@ -24,12 +26,17 @@ const get = async () => {
   const db = getDB()
   if (!db) return json({ ok: false, erro: 'Banco indisponível no momento.' }, 503)
   const conexao = config.ativo ? await estadoWapi(env) : null
-  const [conversas, totais] = await Promise.all([listarConversasVendas(db), totaisVendas(db)])
+  const [conversas, totais, sequencias, pausa, rodada] = await Promise.all([
+    listarConversasVendas(db), totaisVendas(db), consultarSequenciasVendas(db), lerEstadoWhatsapp(db), lerRodadaWapi(db),
+  ])
   return json({
     ok: true,
     estado: { ativo: config.ativo, pronto: config.pronto, faltando: config.faltando, conexao },
     conversas,
     totais,
+    sequencias,
+    pausa,
+    rodada,
   })
 }
 

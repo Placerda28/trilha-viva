@@ -4,6 +4,7 @@ import { acompanharAcessoLiberado } from './acesso-liberado.js'
 import { encerrarLeads, executarLeads } from './leads.js'
 import { executarLeadsWhatsapp } from './leads-whatsapp.js'
 import { executarPalcoWapi } from './palco-wapi.js'
+import { gravarRodadaWapi } from './wapi-estado-rodada.js'
 import { executarAfiliados } from './afiliados.js'
 import { ORCAMENTO } from './afiliados.js'
 import { atenderInstagram } from './instagram-webhook.js'
@@ -314,6 +315,8 @@ export async function executarRodada(envOriginal, opcoes = {}) {
   marca('instagram')
   if (medidor) medidor.total = consultasGastas(env.DB)
   await registrarLimite(env.DB, logger)
+
+  await gravarRodadaWapi(env, logger)
 
   if (erroEmail) throw erroEmail
   return resultado

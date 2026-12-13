@@ -38,9 +38,9 @@ function Avatar({ c, pequeno }) {
   )
 }
 
-function ItemDaLista({ c, ativa, onAbrir, fonte }) {
+function ItemDaLista({ c, ativa, onAbrir }) {
   const ultima = ultimaMensagem(c)
-  const esperando = fonte === 'vendas' ? c.nao_lidas > 0 : aguardandoVoce(c)
+  const esperando = aguardandoVoce(c)
   return (
     <li className="border-b border-line last:border-b-0">
       <button
@@ -130,7 +130,7 @@ export default function Conversas({ conversas, configurado, onEnviado, fonte = '
   const termo = busca.trim()
   const filtradas = termo ? conversas.filter((c) => combina(c, termo)) : conversas
   const atual = conversas.find((c) => c.telefone === aberta) || null
-  const esperando = conversas.filter((c) => fonte === 'vendas' ? c.nao_lidas > 0 : aguardandoVoce(c)).length
+  const esperando = conversas.filter(aguardandoVoce).length
 
   return (
     <div className="mt-5 grid h-[calc(100dvh-9rem-5.5rem-env(safe-area-inset-bottom))] min-h-0 overflow-hidden rounded border border-line bg-white md:h-[calc(100dvh-9.5rem-2.5rem)] md:grid-cols-[minmax(220px,340px)_minmax(0,1fr)]">
@@ -138,7 +138,7 @@ export default function Conversas({ conversas, configurado, onEnviado, fonte = '
         <div className="border-b border-line px-3.5 py-3">
           <p className="figs text-[13px] text-ink-muted">
             {numero(conversas.length)} {conversas.length === 1 ? 'conversa' : 'conversas'}
-            {esperando ? ' · ' + numero(esperando) + ' esperando resposta' : ''}
+            {esperando || fonte === 'vendas' ? ' · ' + numero(esperando) + ' esperando resposta' : ''}
           </p>
           <label htmlFor="busca-conversa" className="sr-only">
             Buscar conversa
@@ -157,7 +157,7 @@ export default function Conversas({ conversas, configurado, onEnviado, fonte = '
         ) : (
           <ul className="min-h-0 flex-1 overflow-y-auto" aria-label="Conversas">
             {filtradas.map((c) => (
-              <ItemDaLista key={c.telefone} c={c} ativa={c.telefone === aberta} fonte={fonte} onAbrir={(telefone) => { setAberta(telefone); onAbrir?.(telefone) }} />
+              <ItemDaLista key={c.telefone} c={c} ativa={c.telefone === aberta} onAbrir={(telefone) => { setAberta(telefone); onAbrir?.(telefone) }} />
             ))}
           </ul>
         )}
@@ -169,7 +169,7 @@ export default function Conversas({ conversas, configurado, onEnviado, fonte = '
           <div className="flex h-full flex-col items-center justify-center bg-paper px-6 text-center">
             <p className="text-[15px] font-semibold text-ink">Escolha uma conversa</p>
             <p className="mt-1 max-w-xs text-[13.5px] text-ink-muted">
-              {fonte === 'vendas' ? 'O ponto vermelho marca mensagens não lidas. Você pode responder com texto livre.' : 'O ponto vermelho marca quem está esperando resposta. Dá para responder até 24 h depois da última mensagem do cliente.'}
+              {fonte === 'vendas' ? 'O ponto vermelho marca quem está esperando resposta. Você pode responder com texto livre, sem limite de 24 h.' : 'O ponto vermelho marca quem está esperando resposta. Dá para responder até 24 h depois da última mensagem do cliente.'}
             </p>
           </div>
         )}

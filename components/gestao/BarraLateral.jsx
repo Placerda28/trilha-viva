@@ -59,19 +59,13 @@ export const MENU = [
     grupo: 'Atendimento',
     itens: [
       { href: '/gestao/recuperacao/whatsapp', rotulo: 'WhatsApp Suporte', curto: 'WhatsApp', icone: 'whatsapp', contador: 'whatsapp_esperando' },
+      { href: '/gestao/whatsapp-vendas', rotulo: 'WhatsApp Vendas', icone: 'whatsapp', contador: 'whatsapp_vendas_esperando' },
       { href: '/gestao/instagram', rotulo: 'Instagram', icone: 'instagram', contador: 'instagram_esperando' },
     ],
   },
   {
     grupo: 'Marketing',
     itens: [
-      {
-        href: '/gestao/whatsapp-vendas',
-        rotulo: 'WhatsApp Vendas',
-        icone: 'whatsapp',
-        contador: 'whatsapp_vendas_esperando',
-        contadorTexto: ['conversa de vendas sem ler', 'conversas de vendas sem ler'],
-      },
       { href: '/gestao/campanhas', rotulo: 'Campanhas', icone: 'campanhas' },
       { href: '/gestao/leads', rotulo: 'Leads VS grátis', icone: 'leads' },
       {
