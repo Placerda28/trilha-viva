@@ -9,6 +9,7 @@ import AcaoGestao from './AcaoGestao'
 import { InterruptorIa } from './WhatsappSugestao'
 import { EstadoWhatsapp, Total, porcentagem } from './WhatsappEstado'
 import Conversas from './WhatsappConversasPainel'
+import { RoboVendas, SequenciasVendas } from './WhatsappVendasAbas'
 import { PRECO, aguardandoVoce, celular } from './whatsappUtil'
 
 // Sub-aba WhatsApp da Recuperação, em três partes: Conversas (lista e
@@ -95,12 +96,18 @@ const PARTES = [
   { id: 'robo', rotulo: 'Robô' },
 ]
 
-export default function WhatsappConversas() {
+export default function WhatsappConversas({ fonte = 'suporte' }) {
+  const vendas = fonte === 'vendas'
   const [tentativa, setTentativa] = useState(0)
   const [parte, setParte] = useState('conversas')
-  const { dados, erro, carregando } = useGestao('/api/gestao/whatsapp', tentativa)
+  const { dados, erro, carregando } = useGestao(vendas ? '/api/gestao/whatsapp-vendas' : '/api/gestao/whatsapp', tentativa)
   const t = dados?.totais
   const recarregar = () => setTentativa((n) => n + 1)
+  async function marcarLida(telefone) {
+    const res = await fetch('/api/gestao/whatsapp-vendas', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telefone, acao: 'marcar_lida' }) }).catch(() => null)
+    if (res?.ok) recarregar()
+  }
 
   // Mensagens novas chegam sozinhas: recarrega a cada 30 s com a aba à vista.
   useEffect(() => {
@@ -121,7 +128,7 @@ export default function WhatsappConversas() {
         WhatsApp
       </h2>
 
-      {dados && !dados.configurado && (
+      {dados && !vendas && !dados.configurado && (
         <p className="mb-5 rounded border border-line bg-white px-4 py-3 text-[14px] text-ink-muted">
           O WhatsApp ainda não está configurado. Os números e as conversas aparecem aqui quando ele for ligado.
         </p>
@@ -179,10 +186,12 @@ export default function WhatsappConversas() {
                 texto="Quando alguém responder ao lembrete do WhatsApp, a conversa aparece aqui para você responder."
               />
             ) : (
-              <Conversas conversas={dados.conversas} configurado={dados.configurado} onEnviado={recarregar} />
+              <Conversas conversas={dados.conversas} configurado={vendas ? dados.estado.pronto : dados.configurado}
+                fonte={fonte} onEnviado={recarregar} onAbrir={vendas ? marcarLida : undefined} />
             ))}
 
-          {parte === 'sequencias' && (
+          {parte === 'sequencias' && vendas && <SequenciasVendas sequencias={dados.sequencias || []} />}
+          {parte === 'sequencias' && !vendas && (
             <>
               <p className="mt-5 text-[13.5px] text-ink-muted">
                 Quem está recebendo os lembretes (até 9, um por semana) e quem já parou, com o motivo.
@@ -199,7 +208,8 @@ export default function WhatsappConversas() {
             </>
           )}
 
-          {parte === 'robo' && (
+          {parte === 'robo' && vendas && <RoboVendas dados={dados} onMudou={recarregar} />}
+          {parte === 'robo' && !vendas && (
             <div className="mt-5">
               {dados.estado && <EstadoWhatsapp estado={dados.estado} onMudou={recarregar} />}
               {dados.ia && <InterruptorIa ia={dados.ia} onMudou={recarregar} />}

@@ -25,7 +25,7 @@ const ESTADOS = {
   },
 }
 
-export function EstadoWhatsapp({ estado, onMudou }) {
+export function EstadoWhatsapp({ estado, onMudou, fonte = 'suporte' }) {
   const [enviando, setEnviando] = useState('')
   const [erro, setErro] = useState('')
   const info = ESTADOS[estado.estado] || ESTADOS.aguardando_modelo
@@ -63,11 +63,13 @@ export function EstadoWhatsapp({ estado, onMudou }) {
   return (
     <div className="mb-5 rounded border border-line bg-white px-4 py-4 sm:px-5">
       <p className="text-[13px] text-ink-muted">WhatsApp</p>
-      <p className="mt-0.5 text-[17px] font-bold text-ink">{info.titulo}</p>
-      <p className="mt-1 text-[13.5px] text-ink-muted">{info.texto}</p>
-      <p className="mt-2 text-[13px] text-ink-muted">
+      <p className="mt-0.5 text-[17px] font-bold text-ink">{fonte === 'vendas' && estado.estado === 'aguardando_modelo' ? 'Ainda não ligado' : info.titulo}</p>
+      <p className="mt-1 text-[13.5px] text-ink-muted">{fonte === 'vendas'
+        ? 'Pausa geral compartilhada com o WhatsApp Suporte. Quando pausado, o robô de vendas não envia; as conversas continuam funcionando.'
+        : info.texto}</p>
+      {fonte !== 'vendas' && <p className="mt-2 text-[13px] text-ink-muted">
         Modelo na Meta: {estado.modelo_status || 'Sem informação'}
-      </p>
+      </p>}
       {estado.ligado_em && (
         <p className="figs mt-1 text-[13px] text-ink-muted">Ligado em {dataHora(estado.ligado_em)}</p>
       )}

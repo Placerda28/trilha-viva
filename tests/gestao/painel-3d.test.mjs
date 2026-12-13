@@ -20,8 +20,8 @@ test('menu une Acervo e Palco na ordem pedida e atalho mantém Pedidos', () => {
   for (const r of ['Cobranças', 'Cupons do Palco', 'Liberar de graça']) {
     assert.equal(menu[2].itens.find((i) => i.rotulo === r).soMaster, true, r)
   }
-  assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['WhatsApp Suporte', 'Instagram'])
-  assert.deepEqual(Array.from(menu[4].itens, (i) => i.rotulo), ['WhatsApp Vendas', 'Campanhas', 'Leads VS grátis', 'Afiliados'])
+  assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['WhatsApp Suporte', 'WhatsApp Vendas', 'Instagram'])
+  assert.deepEqual(Array.from(menu[4].itens, (i) => i.rotulo), ['Campanhas', 'Leads VS grátis', 'Afiliados'])
   assert.equal(menu[1].itens[0].href, '/gestao/vendas')
   assert.equal(menu[1].itens[0].icone, 'vendas')
   assert.match(ler('components/gestao/NavCelular.jsx'), /const ATALHOS = \['painel', 'vendas', 'clientes', 'whatsapp'\]/)

@@ -344,6 +344,13 @@ Regra: "liberar para saque uma vez por mês: o pagamento do mês anterior pode s
 - Ações novas em `ACOES` (`components/gestao/Registro.jsx`): `afiliado_aprovado`, `afiliado_suspenso`, `afiliado_reativado`, `afiliado_nivel_travado`, `afiliado_codigo_trocado`, `afiliado_ajuste`, `afiliado_anotacao`, `afiliado_dado_revelado`, `afiliados_metas`, `afiliados_config`, `afiliados_exportar` ("Exportou relatório de afiliados") e `afiliados_alerta_resolvido` (da parte A).
 - Testes: `tests/afiliados/gestao-{lista,ficha,acoes,metas,config,rotas}.test.mjs`.
 
+## WhatsApp Vendas na gestão (abas)
+
+- A tela `/gestao/whatsapp-vendas` usa as abas e a caixa de conversas de `WhatsappConversas.jsx`, também usadas pelo Suporte. O ponto vermelho e o contador do menu indicam conversas cuja última mensagem veio do cliente; abrir marca as entradas como lidas, mas não tira a conversa da fila de resposta.
+- Sequências leem `wapi_mensagens` para o funil VS grátis e acesso liberado; `wapi_robo_envios` para os envios e reservas do Palco; `wapi_descadastros` para saídas. O dia é contado em Brasília. Descadastro `todas` entra em cada frente. Reservas existem apenas no fluxo do Palco.
+- A migração `0033_wapi_estado_rodada.sql` cria a linha `wapi_estado_rodada`. O Worker do robô a atualiza ao fim de cada cron com as três chaves W-API, o limite por rodada e a hora. Aplicar 0033 antes de publicar site ou Worker que leem/escrevem essa tabela. Sem rodada, a aba Robô mostra estado ainda não registrado.
+- A aba Robô lê a conexão da W-API e o estado geral de `whatsapp_estado`. Pausar ou retomar usa a mesma rota e permissão de master do Suporte. O horário dos envios automáticos é 9h–20h, conforme `dentroDoHorario`.
+
 ## Publicação
 
 - O caminho principal é um commit em `main`: a Cloudflare faz o build e publica sozinha.
