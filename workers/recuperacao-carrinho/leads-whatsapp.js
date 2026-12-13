@@ -4,6 +4,8 @@ import { avisarAcessoRecusado, erroDeAcesso, lerEstado, modelosDaSequencia, teto
 import { linhas, mascararTelefone, mudancas } from './whatsapp-banco.js'
 import { COMPRA_REAL } from './leads.js'
 import { adiar, cabe } from './orcamento.js'
+import { configuracaoWapi, enviarTextoWapi } from '../../lib/whatsapp-wapi.js'
+import { SQL_DESCADASTRADO, textoLead } from '../../lib/wapi-mensagens.js'
 
 // WhatsApp da VS grátis (05/11/2026): 4 mensagens por modelo da Meta, contadas do consentimento
 // (+5 min, +3, +5 e +7 dias). Fila separada da do carrinho; o orçamento de consultas da rodada, o
@@ -101,7 +103,8 @@ export async function executarLeadsWhatsapp(env, opcoes = {}) {
   const resultado = { enviados: 0, ignorados: 0, falhas: 0 }
   const modo = String(env.WA_MODO || 'teste').toLowerCase()
   if (modo !== 'teste' && modo !== 'ativo') return resultado
-  if (!configuracaoMeta(env).ok) return resultado
+  const wapiLigada = env.WAPI_LEADS === '1' && configuracaoWapi(env).pronto
+  if (!configuracaoMeta(env).ok && !wapiLigada) return resultado
   const db = env.DB
   if (!db) throw new Error('Binding DB não configurado.')
   const logger = opcoes.logger || console
@@ -132,19 +135,24 @@ export async function executarLeadsWhatsapp(env, opcoes = {}) {
   const semAprovacao = new Set()
 
   for (const [i, lead] of fila.entries()) {
+    if (wapiLigada && (opcoes.wapiEnviados || 0) >= Math.min(20, Math.max(0, Number(env.WAPI_LIMITE_RODADA) || 0))) break
     if (enviadosHoje >= tetoDia) break
     const etapa = Number(lead.whatsapp_etapa) + 1
     const modelo = MODELOS_LEAD[etapa - 1]
-    if (modelos.get(modelo)?.status !== 'APPROVED') {
+    if (!wapiLigada && modelos.get(modelo)?.status !== 'APPROVED') {
       // Modelo ainda não aprovado na Meta: ninguém recebe, nada é gasto, a vez continua valendo.
       if (!semAprovacao.has(modelo)) logger.log(`whatsapp de lead: modelo ${modelo} sem aprovação na Meta; não envia`)
       semAprovacao.add(modelo)
       resultado.ignorados += 1
       continue
     }
-    if (!cabe(db, CUSTO_MENSAGEM)) {
+    if (!cabe(db, wapiLigada ? CUSTO_MENSAGEM + 2 : CUSTO_MENSAGEM)) {
       adiar(db, 'leads_whatsapp', fila.length - i)
       break
+    }
+    if (wapiLigada) {
+      const saiu = await db.prepare(SQL_DESCADASTRADO).bind(lead.whatsapp, 'leads').first()
+      if (saiu) { resultado.ignorados += 1; continue }
     }
 
     const consentimento = deSql(lead.consentimento_em) || agora
@@ -161,6 +169,31 @@ export async function executarLeadsWhatsapp(env, opcoes = {}) {
     }
 
     try {
+      if (wapiLigada) {
+        const texto = textoLead(etapa, lead.nome, `https://trilhaviva.org/${sufixoDoBotaoLead(etapa)}`)
+        try {
+          const idWapi = await enviarTextoWapi(env, { telefone: lead.whatsapp, texto }, fetchImpl)
+          // A reserva já avançou a etapa. Falha ao gravar o recibo não provoca reenvio.
+          try {
+            await db.prepare(`INSERT OR IGNORE INTO wapi_mensagens
+              (wapi_msg_id, telefone, direcao, tipo, texto, enviado_por)
+              VALUES (?, ?, 'saida', 'text', ?, ?)`).bind(idWapi || null, lead.whatsapp, texto, `robo:${modelo}`).run()
+            await db.prepare(`UPDATE leads_whatsapp SET wa_msg_id = ?, wa_status = 'sent', wa_status_em = ?
+              WHERE lead_id = ? AND etapa = ?`).bind(idWapi || `wapi:${lead.id}:${etapa}`, agoraSql, lead.id, etapa).run()
+          } catch (erroBanco) { logger.error('W-API lead enviado, mas recibo não gravado:', erroBanco) }
+          enviadosHoje += 1
+          resultado.enviados += 1
+          opcoes.wapiEnviados = (opcoes.wapiEnviados || 0) + 1
+          continue
+        } catch (erroWapi) {
+          logger.error(`W-API lead ${lead.id}, tentando Meta:`, erroWapi?.message || erroWapi)
+          if (modelos.get(modelo)?.status !== 'APPROVED' || !configuracaoMeta(env).ok) {
+            await devolver(db, lead, etapa, paraSql(new Date(agora.getTime() + 10 * 60000)))
+            resultado.falhas += 1
+            continue
+          }
+        }
+      }
       const id = await chamarMeta(env, pedidoModelo({
         telefone: lead.whatsapp,
         nome: lead.nome,

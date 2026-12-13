@@ -3,6 +3,7 @@ import { atenderWebhook, executarWhatsapp } from './whatsapp.js'
 import { acompanharAcessoLiberado } from './acesso-liberado.js'
 import { encerrarLeads, executarLeads } from './leads.js'
 import { executarLeadsWhatsapp } from './leads-whatsapp.js'
+import { executarPalcoWapi } from './palco-wapi.js'
 import { executarAfiliados } from './afiliados.js'
 import { ORCAMENTO } from './afiliados.js'
 import { atenderInstagram } from './instagram-webhook.js'
@@ -267,6 +268,13 @@ export async function executarRodada(envOriginal, opcoes = {}) {
     logger.error('Falha ao encerrar leads:', erro)
   }
   marca('leads_whatsapp')
+
+  try {
+    await executarPalcoWapi(env, opcoes)
+  } catch (erro) {
+    logger.error('Falha na etapa W-API do Palco:', erro)
+  }
+  marca('palco_wapi')
 
   // Modelo "acesso_liberado" na Meta (status, aviso e teste). Independente
   // dos lembretes: uma falha aqui não atrapalha nada.

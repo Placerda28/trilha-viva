@@ -51,6 +51,7 @@ export const ACOES = {
   cliente_liberado: 'liberou o cliente',
   whatsapp_respondido: 'respondeu no WhatsApp',
   whatsapp_vendas_responder: 'respondeu no WhatsApp de vendas',
+  whatsapp_vendas_marcar_lida: 'marcou conversa de vendas como lida',
   palco_relato_respondido: 'respondeu um relato do Palco',
   palco_liberacao: 'liberou o Palco de graça',
   palco_liberacao_revogada: 'encerrou uma liberação do Palco',

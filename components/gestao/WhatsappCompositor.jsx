@@ -11,7 +11,8 @@ import AcaoGestao from './AcaoGestao'
 
 const LIMITE = 1000
 
-export default function Compositor({ c, configurado, onEnviado }) {
+export default function Compositor({ c, configurado, onEnviado, fonte = 'suporte' }) {
+  const vendas = fonte === 'vendas'
   const [texto, setTexto] = useState('')
   const [arquivo, setArquivo] = useState(null)
   const [enviando, setEnviando] = useState(false)
@@ -67,7 +68,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
       </p>
     )
   }
-  if (!c.janela_aberta) return <ChamarDeNovo c={c} onEnviado={onEnviado} />
+  if (!vendas && !c.janela_aberta) return <ChamarDeNovo c={c} onEnviado={onEnviado} />
 
   async function enviar(e) {
     if (e) e.preventDefault()
@@ -82,7 +83,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
               new URLSearchParams({ telefone: c.telefone, nome: arquivo.name || 'arquivo', legenda: limpo }).toString(),
             { method: 'POST', headers: { 'Content-Type': arquivo.type }, body: arquivo }
           )
-        : await fetch('/api/gestao/whatsapp/responder', {
+        : await fetch(vendas ? '/api/gestao/whatsapp-vendas' : '/api/gestao/whatsapp/responder', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ telefone: c.telefone, texto: limpo }),
@@ -118,7 +119,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
           {erro}
         </p>
       )}
-      {arquivo && (
+      {!vendas && arquivo && (
         <div className="mb-2 flex items-center gap-3 rounded border border-line bg-paper px-3 py-2">
           <IconeArquivo className="h-6 w-6 shrink-0 text-ink" />
           <div className="min-w-0 flex-1">
@@ -142,7 +143,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
         </div>
       )}
       <div className="flex items-end gap-2">
-        <input
+        {!vendas && <input
           ref={seletor}
           type="file"
           accept={TIPOS_DE_ARQUIVO.join(',')}
@@ -151,8 +152,9 @@ export default function Compositor({ c, configurado, onEnviado }) {
             escolher(e.target.files?.[0])
             e.target.value = ''
           }}
-        />
-        <button
+        />}
+        {/* A W-API desta tela só envia texto; não há rota de anexos. */}
+        {!vendas && <button
           type="button"
           onClick={() => seletor.current?.click()}
           disabled={enviando}
@@ -163,7 +165,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
           <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8" />
           </svg>
-        </button>
+        </button>}
         <label htmlFor={'resposta-' + c.telefone} className="sr-only">
           Mensagem para {nomeDe(c)}
         </label>
@@ -173,7 +175,7 @@ export default function Compositor({ c, configurado, onEnviado }) {
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           onKeyDown={tecla}
-          onPaste={colar}
+          onPaste={vendas ? undefined : colar}
           maxLength={LIMITE}
           rows={1}
           className="max-h-[150px] min-h-[44px] min-w-0 flex-1 resize-none rounded-[22px] border border-line bg-paper px-4 py-2.5 focus-visible:rounded-[22px] text-[15px] leading-snug text-ink placeholder:text-ink-muted focus:border-ink focus:outline-none"

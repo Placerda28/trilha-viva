@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { enviarAcessoLiberado, pedidoAcesso, textoAcesso } from '../../lib/whatsapp-acesso.js'
+import { acessoPorWhatsappLigado, enviarAcessoLiberado, pedidoAcesso, textoAcesso, textoAcessoWapi } from '../../lib/whatsapp-acesso.js'
 
 const ligado = { WA_ACESSO: 'ativo', WA_PHONE_NUMBER_ID: '123', WA_TOKEN: 'tok' }
 
@@ -68,6 +68,38 @@ test('ligado: manda o modelo acesso_liberado com o código do link no botão', a
 test('falha da Meta nunca estoura (o aviso do Mercado Pago segue)', async () => {
   const r = await enviarAcessoLiberado(ligado, bancoFalso(), { telefone: '27999990000', nome: 'Ana', token: 't' }, metaFalsa([], false))
   assert.equal(r, 'falhou')
+})
+
+const wapi = { WAPI_ATIVO: '1', WAPI_INSTANCIA: 'T1', WAPI_TOKEN: 'tk', WAPI_WEBHOOK_CHAVE: 'k'.repeat(32) }
+
+test('W-API pronta: manda texto com o link e o Palco pelo número de vendas, sem chamar a Meta', async () => {
+  const chamadas = []
+  const db = bancoFalso()
+  const r = await enviarAcessoLiberado({ ...ligado, ...wapi }, db, { telefone: '27999990000', nome: 'Ana Souza', token: 'a b' }, async (url, init) => {
+    chamadas.push({ url, corpo: JSON.parse(init.body) })
+    return Response.json({ messageId: 'W1' })
+  })
+  assert.equal(r, 'enviado')
+  assert.equal(chamadas.length, 1)
+  assert.match(chamadas[0].url, /api\.w-api\.app\/v1\/message\/send-text/)
+  assert.equal(chamadas[0].corpo.phone, '5527999990000')
+  assert.equal(chamadas[0].corpo.message, textoAcessoWapi('Ana Souza', 'a b'))
+  assert.match(chamadas[0].corpo.message, /criar-senha\?t=a%20b/)
+  assert.match(chamadas[0].corpo.message, /trilhaviva\.org\/palco/)
+  assert.ok(chamadas[0].corpo.message.length <= 1000)
+  assert.deepEqual(db.gravadas[0].slice(0, 2), ['W1', '27999990000'])
+})
+
+test('W-API falhou: cai no modelo da Meta; sem Meta ligada, falhou', async () => {
+  const chamadas = []
+  const misto = async (url, init) => {
+    if (String(url).includes('w-api')) return Response.json({ error: true, message: 'fora' }, { status: 500 })
+    return metaFalsa(chamadas)(url, init)
+  }
+  assert.equal(await enviarAcessoLiberado({ ...ligado, ...wapi }, bancoFalso(), { telefone: '27999990000', nome: 'Ana', token: 't' }, misto), 'enviado')
+  assert.equal(chamadas[0].corpo.template.name, 'acesso_liberado')
+  assert.equal(await enviarAcessoLiberado(wapi, bancoFalso(), { telefone: '27999990000', nome: 'Ana', token: 't' }, misto), 'falhou')
+  assert.equal(acessoPorWhatsappLigado(wapi), true)
 })
 
 test('sem telefone válido não envia', async () => {

@@ -1,6 +1,7 @@
 import { timingSafeEqual } from 'node:crypto'
 import { getDB, getEnv } from '@/lib/d1'
 import { configuracaoWapi, mensagemDoWebhook, EVENTOS_MENSAGEM } from '@/lib/whatsapp-wapi'
+import { pediuParaSair, sequenciaDoEnvio } from '@/lib/wapi-mensagens'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -33,6 +34,12 @@ export async function POST(req) {
     VALUES (?, ?, ?, ?, ?, ?, ?)`)
     .bind(msg.wapi_msg_id, msg.telefone, msg.nome_perfil, msg.direcao, msg.tipo, msg.texto, msg.direcao === 'saida' ? 'celular' : null)
     .run()
+  if (msg.direcao === 'entrada' && msg.tipo === 'text' && pediuParaSair(msg.texto)) {
+    const ultima = await db.prepare(`SELECT enviado_por FROM wapi_mensagens WHERE telefone = ? AND direcao = 'saida'
+      AND enviado_por LIKE 'robo:%' ORDER BY criado_em DESC, id DESC LIMIT 1`).bind(msg.telefone).first()
+    await db.prepare('INSERT OR IGNORE INTO wapi_descadastros (telefone, sequencia) VALUES (?, ?)')
+      .bind(msg.telefone, sequenciaDoEnvio(ultima?.enviado_por)).run()
+  }
   return Response.json({ ok: true })
 }
 
