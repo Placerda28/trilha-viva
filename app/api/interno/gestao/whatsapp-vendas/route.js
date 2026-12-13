@@ -3,7 +3,7 @@ import { getDB, getEnv } from '@/lib/d1'
 import { mesmaOrigem } from '@/lib/origem'
 import { cabecalhosPrivados, naoEncontrado, soAdmin } from '@/lib/gestao/permissao'
 import { gravarRegistro } from '@/lib/gestao/registro'
-import { gravarSaidaVendas, listarConversasVendas, mensagensVendas } from '@/lib/gestao/whatsapp-vendas'
+import { gravarSaidaVendas, listarConversasVendas, marcarLidaVendas, totaisVendas } from '@/lib/gestao/whatsapp-vendas'
 import { configuracaoWapi, enviarTextoWapi, estadoWapi } from '@/lib/whatsapp-wapi'
 import { telefoneSemPais } from '@/lib/whatsapp-meta'
 
@@ -17,23 +17,19 @@ const telefoneValido = (v) => {
   return t.length === 10 || t.length === 11 ? t : null
 }
 
-// GET: estado da ligação + conversas; com ?telefone= devolve as mensagens (e marca como lidas).
-const get = async (req) => {
+// GET: estado da ligação, conversas e totais.
+const get = async () => {
   const env = ambiente()
   const config = configuracaoWapi(env)
   const db = getDB()
   if (!db) return json({ ok: false, erro: 'Banco indisponível no momento.' }, 503)
-  const telefone = req.nextUrl.searchParams.get('telefone')
-  if (telefone !== null) {
-    const t = telefoneValido(telefone)
-    if (!t) return json({ ok: false, erro: 'Conversa inválida.' }, 400)
-    return json({ ok: true, mensagens: await mensagensVendas(db, t) })
-  }
   const conexao = config.ativo ? await estadoWapi(env) : null
+  const [conversas, totais] = await Promise.all([listarConversasVendas(db), totaisVendas(db)])
   return json({
     ok: true,
     estado: { ativo: config.ativo, pronto: config.pronto, faltando: config.faltando, conexao },
-    conversas: await listarConversasVendas(db),
+    conversas,
+    totais,
   })
 }
 
@@ -42,8 +38,16 @@ const post = async (req, admin) => {
   if (!mesmaOrigem(req)) return json({ ok: false, erro: 'Pedido recusado.' }, 403)
   const corpo = await req.json().catch(() => ({}))
   const telefone = telefoneValido(corpo?.telefone)
+  if (corpo?.acao === 'marcar_lida') {
+    if (!telefone) return json({ ok: false, erro: 'Conversa inválida.' }, 400)
+    const db = getDB()
+    if (!db) return json({ ok: false, erro: 'Banco indisponível no momento.' }, 503)
+    await marcarLidaVendas(db, telefone)
+    await gravarRegistro(db, { quem: admin.cliente.email, acao: 'whatsapp_vendas_marcar_lida', alvo: telefone })
+    return json({ ok: true })
+  }
   const texto = String(corpo?.texto || '').trim()
-  if (!telefone || !texto) return json({ ok: false, erro: 'Escreva a mensagem e escolha a conversa.' }, 400)
+  if (!telefone || !texto || texto.length > 1000) return json({ ok: false, erro: 'Escreva até 1.000 caracteres e escolha a conversa.' }, 400)
   const db = getDB()
   if (!db) return json({ ok: false, erro: 'Banco indisponível no momento.' }, 503)
   let id
