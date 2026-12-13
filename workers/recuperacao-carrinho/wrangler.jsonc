@@ -14,6 +14,12 @@
       "binding": "DB",
       "database_name": "trilha-viva",
       "database_id": "2dac1356-eb0b-432b-a3d2-1c5cbbb9c29c"
+    },
+    {
+      "binding": "PALCO_DB",
+      "database_name": "palco-app",
+      "database_id": "dfb7df9f-75c4-4bf4-a387-ba736355de1a",
+      "migrations_dir": "migrations-palco-nao-usar"
     }
   ],
   "ai": { "binding": "AI" },
@@ -30,6 +36,10 @@
     "WA_TESTE_PARA": "27996253839",
     "WA_TETO_DIA": "30",
     "WA_LEADS_TETO_DIA": "50",
+    "WAPI_LEADS": "0",
+    "WAPI_POS_COMPRA": "0",
+    "WAPI_PALCO_TESTE": "0",
+    "WAPI_LIMITE_RODADA": "20",
     "WA_PHONE_NUMBER_ID": "1463806263472529",
     "WA_WABA_ID": "2270775880440864",
     "WA_GRAPH_VERSION": "v26.0",
