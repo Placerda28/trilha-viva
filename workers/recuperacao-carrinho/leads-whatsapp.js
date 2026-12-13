@@ -5,7 +5,7 @@ import { linhas, mascararTelefone, mudancas } from './whatsapp-banco.js'
 import { COMPRA_REAL } from './leads.js'
 import { adiar, cabe } from './orcamento.js'
 import { configuracaoWapi, enviarTextoWapi } from '../../lib/whatsapp-wapi.js'
-import { textoLead } from '../../lib/wapi-mensagens.js'
+import { SQL_DESCADASTRADO, textoLead } from '../../lib/wapi-mensagens.js'
 
 // WhatsApp da VS grátis (05/11/2026): 4 mensagens por modelo da Meta, contadas do consentimento
 // (+5 min, +3, +5 e +7 dias). Fila separada da do carrinho; o orçamento de consultas da rodada, o
@@ -151,7 +151,7 @@ export async function executarLeadsWhatsapp(env, opcoes = {}) {
       break
     }
     if (wapiLigada) {
-      const saiu = await db.prepare('SELECT 1 FROM wapi_descadastros WHERE telefone = ? LIMIT 1').bind(lead.whatsapp).first()
+      const saiu = await db.prepare(SQL_DESCADASTRADO).bind(lead.whatsapp, 'leads').first()
       if (saiu) { resultado.ignorados += 1; continue }
     }
 

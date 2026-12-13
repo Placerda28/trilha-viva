@@ -1,6 +1,6 @@
 import { configuracaoWapi, enviarTextoWapi } from '../../lib/whatsapp-wapi.js'
 import { telefoneSemPais } from '../../lib/whatsapp-meta.js'
-import { textoPalco } from '../../lib/wapi-mensagens.js'
+import { sequenciaDoEnvio, textoPalco } from '../../lib/wapi-mensagens.js'
 import { dentroDoHorario, paraSql } from '../../lib/whatsapp-sequencia.js'
 import { cabe, adiar } from './orcamento.js'
 
@@ -68,9 +68,9 @@ export async function enviarPalco(env, item, etapa, agora, fetchImpl, logger) {
   const texto = textoPalco(etapa, item.nome)
   const reserva = await db.prepare(`INSERT OR IGNORE INTO wapi_robo_envios (origem, origem_id, etapa, telefone, estado)
     SELECT ?, ?, ?, ?, 'reservado' WHERE NOT EXISTS
-      (SELECT 1 FROM wapi_descadastros WHERE telefone = ?)
+      (SELECT 1 FROM wapi_descadastros WHERE telefone = ? AND sequencia IN (?, 'todas'))
       AND (SELECT estado FROM whatsapp_estado WHERE id = 1) = 'ativo'`)
-    .bind(origem, origemId, etapa, numero, numero).run()
+    .bind(origem, origemId, etapa, numero, numero, sequenciaDoEnvio(etapa)).run()
   if (!reserva.meta?.changes) return false
   try {
     const id = await enviarTextoWapi(env, { telefone: numero, texto }, fetchImpl)

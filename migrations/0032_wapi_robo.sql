@@ -1,7 +1,10 @@
 -- Descadastro por telefone e reserva única dos envios automáticos da W-API.
+-- sequencia: compra, palco_pos_compra, palco_teste, leads ou todas (SAIR sem mensagem do robô antes).
 CREATE TABLE IF NOT EXISTS wapi_descadastros (
-  telefone TEXT PRIMARY KEY,
-  criado_em TEXT NOT NULL DEFAULT (datetime('now'))
+  telefone TEXT NOT NULL,
+  sequencia TEXT NOT NULL,
+  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (telefone, sequencia)
 );
 CREATE TABLE IF NOT EXISTS wapi_robo_envios (
   origem TEXT NOT NULL,

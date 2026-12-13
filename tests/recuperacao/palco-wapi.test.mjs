@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { deveEnviarPalco, telefoneValido, executarPalcoWapi, enviarPalco } from '../../workers/recuperacao-carrinho/palco-wapi.js'
-import { textoLead, textoPalco, pediuParaSair } from '../../lib/wapi-mensagens.js'
+import { SQL_DESCADASTRADO, sequenciaDoEnvio, textoLead, textoPalco, pediuParaSair } from '../../lib/wapi-mensagens.js'
 
 const agora = 1_800_000_000
 const base = { telefone: '27996253839', assinou: false, iniciou_teste: false }
@@ -40,6 +40,16 @@ test('texto centralizado tem link, etapa e descadastro', () => {
 test('SAIR, PARAR e PARE são descadastros; conversa normal não é', () => {
   for (const texto of ['SAIR', ' parar ', 'Pare']) assert.equal(pediuParaSair(texto), true)
   for (const texto of ['quero sair?', 'não', '']) assert.equal(pediuParaSair(texto), false)
+})
+
+test('SAIR vale só para a sequência da última mensagem do robô', () => {
+  assert.equal(sequenciaDoEnvio('robo:acesso_liberado'), 'compra')
+  assert.equal(sequenciaDoEnvio('robo:pos_compra'), 'palco_pos_compra')
+  assert.equal(sequenciaDoEnvio('teste_ultimo_dia'), 'palco_teste')
+  assert.equal(sequenciaDoEnvio('robo:teste_terminou'), 'palco_teste')
+  assert.equal(sequenciaDoEnvio('robo:lead_vs_3'), 'leads')
+  assert.equal(sequenciaDoEnvio(null), 'todas')
+  assert.match(SQL_DESCADASTRADO, /sequencia IN \(\?, 'todas'\)/)
 })
 
 test('desligado e fora do horário não consultam bancos nem enviam', async () => {
