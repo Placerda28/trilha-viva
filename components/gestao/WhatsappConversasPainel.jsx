@@ -38,9 +38,9 @@ function Avatar({ c, pequeno }) {
   )
 }
 
-function ItemDaLista({ c, ativa, onAbrir }) {
+function ItemDaLista({ c, ativa, onAbrir, fonte }) {
   const ultima = ultimaMensagem(c)
-  const esperando = aguardandoVoce(c)
+  const esperando = fonte === 'vendas' ? c.nao_lidas > 0 : aguardandoVoce(c)
   return (
     <li className="border-b border-line last:border-b-0">
       <button
@@ -77,10 +77,11 @@ function ItemDaLista({ c, ativa, onAbrir }) {
   )
 }
 
-function ConversaAberta({ c, configurado, onEnviado, onVoltar }) {
-  const fecha = fimDaJanela(c)
+function ConversaAberta({ c, configurado, onEnviado, onVoltar, fonte }) {
+  const vendas = fonte === 'vendas'
+  const fecha = vendas ? null : fimDaJanela(c)
   const hoje = fecha && diaChave(fecha) === diaChave(new Date())
-  const janela = c.janela_aberta && fecha
+  const janela = vendas ? 'Texto livre' : c.janela_aberta && fecha
     ? 'Pode responder até ' + (hoje ? '' : quandoCurto(fecha) + ' ') + HORA.format(fecha)
     : 'Janela fechada'
   return (
@@ -115,20 +116,21 @@ function ConversaAberta({ c, configurado, onEnviado, onVoltar }) {
         </span>
       </div>
       <Mensagens c={c} />
-      <SugestaoIa c={c} onFeito={onEnviado} />
-      <Compositor c={c} configurado={configurado} onEnviado={onEnviado} />
+      {/* A W-API ainda não tem gerador de rascunhos; sugestões atuais pertencem à Meta. */}
+      {!vendas && <SugestaoIa c={c} onFeito={onEnviado} />}
+      <Compositor c={c} configurado={configurado} onEnviado={onEnviado} fonte={fonte} />
     </div>
   )
 }
 
-export default function Conversas({ conversas, configurado, onEnviado }) {
+export default function Conversas({ conversas, configurado, onEnviado, fonte = 'suporte', onAbrir }) {
   const [aberta, setAberta] = useState(null)
   const [busca, setBusca] = useState('')
 
   const termo = busca.trim()
   const filtradas = termo ? conversas.filter((c) => combina(c, termo)) : conversas
   const atual = conversas.find((c) => c.telefone === aberta) || null
-  const esperando = conversas.filter(aguardandoVoce).length
+  const esperando = conversas.filter((c) => fonte === 'vendas' ? c.nao_lidas > 0 : aguardandoVoce(c)).length
 
   return (
     <div className="mt-5 grid h-[calc(100dvh-9rem-5.5rem-env(safe-area-inset-bottom))] min-h-0 overflow-hidden rounded border border-line bg-white md:h-[calc(100dvh-9.5rem-2.5rem)] md:grid-cols-[minmax(220px,340px)_minmax(0,1fr)]">
@@ -155,19 +157,19 @@ export default function Conversas({ conversas, configurado, onEnviado }) {
         ) : (
           <ul className="min-h-0 flex-1 overflow-y-auto" aria-label="Conversas">
             {filtradas.map((c) => (
-              <ItemDaLista key={c.telefone} c={c} ativa={c.telefone === aberta} onAbrir={setAberta} />
+              <ItemDaLista key={c.telefone} c={c} ativa={c.telefone === aberta} fonte={fonte} onAbrir={(telefone) => { setAberta(telefone); onAbrir?.(telefone) }} />
             ))}
           </ul>
         )}
       </div>
       <div className={'min-h-0 min-w-0 ' + (atual ? 'block' : 'hidden md:block')}>
         {atual ? (
-          <ConversaAberta c={atual} configurado={configurado} onEnviado={onEnviado} onVoltar={() => setAberta(null)} />
+          <ConversaAberta c={atual} configurado={configurado} onEnviado={onEnviado} onVoltar={() => setAberta(null)} fonte={fonte} />
         ) : (
           <div className="flex h-full flex-col items-center justify-center bg-paper px-6 text-center">
             <p className="text-[15px] font-semibold text-ink">Escolha uma conversa</p>
             <p className="mt-1 max-w-xs text-[13.5px] text-ink-muted">
-              O ponto vermelho marca quem está esperando resposta. Dá para responder até 24 h depois da última mensagem do cliente.
+              {fonte === 'vendas' ? 'O ponto vermelho marca mensagens não lidas. Você pode responder com texto livre.' : 'O ponto vermelho marca quem está esperando resposta. Dá para responder até 24 h depois da última mensagem do cliente.'}
             </p>
           </div>
         )}

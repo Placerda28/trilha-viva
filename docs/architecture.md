@@ -46,6 +46,7 @@
 - `/palco/assinar/obrigado` mostra o estado informado no retorno do Mercado Pago. A liberação depende da confirmação pelo Worker do Palco.
 
 ## Fatos que não podem ser esquecidos
+- A tela WhatsApp Vendas usa a mesma caixa de conversas do suporte. A W-API permite texto livre sem janela de 24 h; não há modelos pagos, anexo, status de entrega nem rascunho de IA nessa fonte. As conversas mostram até 50 contatos e 30 mensagens por contato; abrir uma conversa marca entradas como lidas.
 - **10 ms de CPU por visita** (plano grátis da Cloudflare). Coisa pesada no carregamento de módulo derruba a página com o Erro 1102, de forma intermitente. Nas telas dinâmicas: consultas enxutas, sempre com `LIMIT`, paginação, nada de listas enormes no servidor. `localeCompare` é caro: reaproveite um `Intl.Collator`. Quase todo o site é estático de propósito, e `/acervo` é a exceção dinâmica.
 - Não mexa em `incrementalCache` / `enableCacheInterception` do `open-next.config.ts`.
 - `"keep_vars": true` no `wrangler.jsonc` tem que continuar lá. Sem ele, o deploy apaga as variáveis do painel.
