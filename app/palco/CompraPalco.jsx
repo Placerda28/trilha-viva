@@ -54,6 +54,7 @@ export default function CompraPalco({ acervo = false }) {
   useEffect(() => {
     ticket.current ||= window.ticketPalco || null
     delete window.ticketPalco
+    if (ticket.current) contaDoTicket(ticket.current)
     if (ticket.current || acervo) setEstado(ticket.current ? 'pronto' : 'sem-ticket')
     else ticketDaSessao().then((ok) => setEstado(ok ? 'pronto' : 'sem-ticket'))
 
@@ -79,6 +80,20 @@ export default function CompraPalco({ acervo = false }) {
       .catch(() => {})
     return () => controle.abort()
   }, [acervo])
+
+  // Ticket vindo do app: pergunta ao Palco de qual conta ele é, para a pessoa ver onde a assinatura vai cair.
+  async function contaDoTicket(t) {
+    try {
+      const r = await fetch(`${api}/api/assinatura/ticket/conta`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket: t }), credentials: 'omit', referrerPolicy: 'no-referrer',
+      })
+      const d = r.ok ? await r.json() : null
+      if (d?.conta && ticket.current === t) setConta(d.conta)
+    } catch {
+      /* sem a conta, a compra segue igual */
+    }
+  }
 
   // Já entrou no site? O ticket sai da sessão e pula a tela de entrar/criar conta.
   async function ticketDaSessao() {
@@ -209,7 +224,14 @@ export default function CompraPalco({ acervo = false }) {
           </div>
         ) : <ContaAssinatura onTicket={entrou} expirou={estado === 'invalido'} />
       )}
-      {conta && <p className="text-sm text-[#3d3d3d]">Conta: <strong>{conta}</strong></p>}
+      {conta && (
+        <p className="text-sm text-[#3d3d3d]">
+          Conta: <strong>{conta}</strong>
+          {!acervo && estado === 'pronto' && (
+            <> · <button type="button" className="underline" onClick={() => { ticket.current = null; setConta(''); setEstado('sem-ticket') }}>Não é você? Trocar</button></>
+          )}
+        </p>
+      )}
       <button form="pagar-palco" type="submit" disabled={estado !== 'pronto'} aria-busy={estado === 'enviando'}
         className={styles.botao}>
         {estado === 'enviando' ? 'Abrindo pagamento…' : acervo ? 'Liberar as 2.000 VS' : 'Continuar para o pagamento'}
