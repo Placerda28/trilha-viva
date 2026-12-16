@@ -97,6 +97,9 @@ export default function Footer({ palco = 'em-breve', ano = 2026 }) {
             <Link href="/privacidade" className={LINK_BAIXO}>
               Privacidade
             </Link>
+            <Link href="/excluir-conta" className={LINK_BAIXO}>
+              Excluir conta
+            </Link>
           </div>
           <span className="py-2 text-[13px] text-dark-text-3">
             © {ano} Trilha Viva — Pix ou cartão, processado pelo Mercado Pago
@@ -158,6 +161,9 @@ export default function Footer({ palco = 'em-breve', ano = 2026 }) {
             </Link>
             <Link href="/privacidade" className={LINK_BAIXO}>
               Privacidade
+            </Link>
+            <Link href="/excluir-conta" className={LINK_BAIXO}>
+              Excluir conta
             </Link>
           </div>
           <div className="flex flex-wrap gap-x-6 gap-y-1 text-[13px] text-dark-text-3">

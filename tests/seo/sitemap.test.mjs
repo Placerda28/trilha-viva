@@ -15,7 +15,7 @@ const sitemap = runInNewContext(codigo.replace(/^import .+$/gm, '').replace('exp
   songs, artistList, posts, lastmod, redirects, colecoes, site: { url: 'https://trilhaviva.org' },
 })
 // 9 páginas fixas de antes, mais /colecoes, /vs-gratis, /bpm, /afiliados e /palco, mais uma por coleção.
-const FIXAS = 14 +Object.keys(colecoes).length
+const FIXAS = 15 +Object.keys(colecoes).length
 
 test('sitemap estático, completo, sem redirects e abaixo de 2.000 URLs', () => {
   assert.match(codigo, /export const dynamic = 'force-static'/)

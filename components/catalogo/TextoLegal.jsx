@@ -8,6 +8,7 @@ const TEXTO =
   'flex flex-col gap-3 text-[17px] leading-[1.65] text-text-2 ' +
   '[&_strong]:font-semibold [&_strong]:text-ink ' +
   '[&_ul]:m-0 [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-2 [&_ul]:pl-[22px] ' +
+  '[&_ol]:m-0 [&_ol]:flex [&_ol]:list-decimal [&_ol]:flex-col [&_ol]:gap-2 [&_ol]:pl-[22px] ' +
   '[&_a]:font-semibold [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4'
 
 export default function TextoLegal({ secoes, atualizado }) {

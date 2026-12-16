@@ -20,6 +20,7 @@ const paginas = {
   '/faq': '2026-09-05',
   '/termos': '2026-09-05',
   '/privacidade': '2026-10-12',
+  '/excluir-conta': '2026-12-16',
   '/colecoes': '2026-10-21',
   '/vs-gratis': '2026-10-21',
   '/bpm': '2026-10-22',
