@@ -4,7 +4,9 @@ import { acompanharAcessoLiberado } from './acesso-liberado.js'
 import { encerrarLeads, executarLeads } from './leads.js'
 import { executarLeadsWhatsapp } from './leads-whatsapp.js'
 import { executarPalcoWapi } from './palco-wapi.js'
-import { gravarRodadaWapi } from './wapi-estado-rodada.js'
+import { consultarConexaoRodada, gravarRodadaWapi } from './wapi-estado-rodada.js'
+import { enviarAcessosPendentes } from './wapi-acessos-pendentes.js'
+import { avisarConexaoWapi } from './wapi-alerta.js'
 import { executarAfiliados } from './afiliados.js'
 import { ORCAMENTO } from './afiliados.js'
 import { atenderInstagram } from './instagram-webhook.js'
@@ -226,6 +228,10 @@ async function registrarLimite(db, logger) {
 export async function executarRodada(envOriginal, opcoes = {}) {
   // O D1 grátis aceita 50 consultas por invocação: conta tudo desde o início e repassa a todas as etapas.
   const env = envOriginal.DB ? { ...envOriginal, DB: contarConsultas(envOriginal.DB) } : envOriginal
+  await gravarRodadaWapi(env, opcoes.logger || console)
+  opcoes.conexaoWapi = await consultarConexaoRodada(env, opcoes)
+  try { await avisarConexaoWapi(env, opcoes.conexaoWapi, opcoes) }
+  catch (erro) { (opcoes.logger || console).error('Falha no aviso da conexão W-API:', erro) }
   const logger = opcoes.logger || console
   const medidor = opcoes.medidor
   const marca = (etapa) => { if (medidor) (medidor.etapas ||= {})[etapa] = consultasGastas(env.DB) }
@@ -277,6 +283,9 @@ export async function executarRodada(envOriginal, opcoes = {}) {
   }
   marca('palco_wapi')
 
+  try { await enviarAcessosPendentes(env, opcoes) } catch (erro) { logger.error('Falha na fila de acessos pendentes:', erro) }
+  marca('acessos_pendentes')
+
   // Modelo "acesso_liberado" na Meta (status, aviso e teste). Independente
   // dos lembretes: uma falha aqui não atrapalha nada.
   try {
@@ -316,7 +325,6 @@ export async function executarRodada(envOriginal, opcoes = {}) {
   if (medidor) medidor.total = consultasGastas(env.DB)
   await registrarLimite(env.DB, logger)
 
-  await gravarRodadaWapi(env, logger)
 
   if (erroEmail) throw erroEmail
   return resultado
