@@ -37,7 +37,7 @@ export default function PalcoDownloads() {
                 {!dados.origens.length ? <Vazio titulo="Sem downloads no período" /> : (
                   <Tabela rotulo="Downloads por origem" linhas={dados.origens} chave={(o) => o.origem + o.plataforma}
                     colunas={[{ rotulo: 'Origem', celula: (o) => NOME_ORIGEM[o.origem] || o.origem },
-                      { rotulo: 'Sistema', celula: (o) => (o.plataforma === 'windows' ? 'Windows' : o.plataforma) },
+                      { rotulo: 'Sistema', celula: (o) => ({ windows: 'Windows', android: 'Android', mac: 'Mac', ios: 'iPhone/iPad' })[o.plataforma] || o.plataforma },
                       { rotulo: 'Downloads', direita: true, celula: (o) => numero(o.total) }]} />
                 )}
               </section>

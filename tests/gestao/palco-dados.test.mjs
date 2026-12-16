@@ -42,7 +42,10 @@ function povoar(b) {
   l.run(4, 'Quatro', 'u4@ex.com', '11999990004', 'palco-teste', null, null, null, null)
   const ini = s('2026-12-04T12:00:00Z')
   l.run(null, 'Sem Conta', 'U1@EX.COM', '11999990009', 'palco-teste-sem-conta', 'ap1', '1.0', ini, ini + 259200)
-  b.prepare("INSERT INTO downloads_app (dia, plataforma, origem, total) VALUES ('2026-12-02', 'windows', 'site', 5), ('2026-12-03', 'windows', 'direto', 2), ('2026-11-20', 'windows', 'site', 9)").run()
+  b.prepare("INSERT INTO downloads_app (dia, plataforma, origem, total) VALUES ('2026-12-02', 'windows', 'site', 5), ('2026-12-03', 'windows', 'direto', 2), ('2026-11-20', 'windows', 'site', 9), ('2026-12-04', 'android', 'loja', 3)").run()
+  // celular: u2 (assinante, teste de 7 dias) tem um Android; o teste sem conta veio do Android
+  b.prepare("INSERT INTO aparelhos (id, usuario_id, nome, criado_em, plataforma) VALUES ('cel2', 2, 'Galaxy', 0, 'android'), ('pc1', 1, 'PC', 0, NULL)").run()
+  b.prepare("UPDATE leads SET plataforma = 'android' WHERE origem = 'palco-teste-sem-conta'").run()
   b.prepare("INSERT INTO uso_audio (usuario_id, dia, musicas, bytes) VALUES (1, '2026-12-06', 4, 0), (2, '2026-11-01', 2, 0)").run()
 }
 
@@ -57,15 +60,16 @@ test('resumo do Palco com dados reais de SQLite', { skip: !temPalco && 'migraç�
   povoar(b)
   const db = new D1Local(b)
   const r = await resumoPalco(db, PERIODO, 'dia', AGORA)
-  assert.deepEqual(r.assinantes, { ativos: 2, mensais: 1, anuais: 1, vitalicios: 0 })
+  assert.deepEqual(r.assinantes, { ativos: 2, mensais: 1, anuais: 1, vitalicios: 0, celular: 1 })
   assert.equal(r.mrr, 1990 + Math.round(11990 / 12))
   assert.deepEqual(r.financeiro, { receita: 13980, taxas: 699, estornos: 1990, lucro: 11291, cobrancas: 2 })
   assert.equal(r.movimento.novos, 1)
   assert.equal(r.movimento.cancelados, 1)
   assert.equal(r.movimento.churn, 50) // 1 cancelado / 2 ativos no começo (r1 e r3)
-  assert.deepEqual(r.testes['3'], { iniciados: 2, compraram: 1, conversao: 50 }) // o sem conta tem e-mail de u1, que pagou
-  assert.deepEqual(r.testes['7'], { iniciados: 1, compraram: 1, conversao: 100 })
-  assert.equal(r.downloads, 7)
+  assert.deepEqual(r.testes['3'], { iniciados: 2, compraram: 1, conversao: 50, celular: 1 }) // o sem conta tem e-mail de u1, que pagou
+  assert.deepEqual(r.testes['7'], { iniciados: 1, compraram: 1, conversao: 100, celular: 1 })
+  assert.equal(r.downloads, 10)
+  assert.equal(r.downloads_celular, 3)
   assert.equal(r.serie_downloads.length, 7)
   assert.equal(r.serie_receita.find((x) => x.chave === '2026-12-03').centavos, 11990)
 })
@@ -87,8 +91,8 @@ test('listas: assinantes, cobranças, leads 3 e 7 dias, downloads e uso', { skip
   assert.equal(l7.total, 1)
   await assert.rejects(listarLeadsTeste(db, { tipo: '5', periodo: PERIODO }))
   const d = await downloadsPalco(db, PERIODO, 'semana')
-  assert.equal(d.total, 7)
-  assert.deepEqual(d.meses.map((m) => [m.mes, m.total]), [['2026-12', 7], ['2026-11', 9]])
+  assert.equal(d.total, 10)
+  assert.deepEqual(d.meses.map((m) => [m.mes, m.total]), [['2026-12', 10], ['2026-11', 9]])
   const u = await usoPalco(db, PERIODO, 'dia', AGORA)
   assert.equal(u.musicas, 4)
   assert.deepEqual(u.parados.map((p) => p.email), ['u2@ex.com'])

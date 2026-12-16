@@ -31,7 +31,7 @@ export default function PalcoVisao() {
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {dados.master && <Kpi rotulo="Receita recorrente (MRR)" valor={moeda(dados.mrr)} detalhe={'Média por assinante: ' + moeda(dados.arpu)} />}
               <Kpi rotulo="Assinantes ativos" valor={numero(dados.assinantes.ativos)}
-                detalhe={`${numero(dados.assinantes.mensais)} mensais · ${numero(dados.assinantes.anuais)} anuais`} />
+                detalhe={`${numero(dados.assinantes.mensais)} mensais · ${numero(dados.assinantes.anuais)} anuais · ${numero(dados.assinantes.celular)} no celular`} />
               <Kpi rotulo="Acervo Vitalício" valor={numero(dados.assinantes.vitalicios)} detalhe="Compras pagas, sem estorno" />
               <Kpi rotulo="Tempo médio de assinatura" valor={dados.movimento.dias_medios === null ? '—' : numero(dados.movimento.dias_medios) + ' dias'} detalhe="Da ativação ao cancelamento (ou hoje)" />
             </div>
@@ -40,7 +40,7 @@ export default function PalcoVisao() {
               <Kpi rotulo="Novos assinantes" valor={numero(dados.movimento.novos)} detalhe="Ativados no período" />
               <Kpi rotulo="Cancelamentos" valor={numero(dados.movimento.cancelados)} detalhe={'Churn: ' + dados.movimento.churn.toLocaleString('pt-BR') + '%'} />
               {dados.master && <Kpi rotulo="Valor por cliente (LTV)" valor={moeda(dados.ltv)} detalhe="Líquido pago, todo o histórico" />}
-              <Kpi rotulo="Downloads do app" valor={numero(dados.downloads)} detalhe={<Link href={'/gestao/palco/downloads' + consulta} prefetch={false} className="underline">Ver por dia e mês</Link>} />
+              <Kpi rotulo="Downloads do app" valor={numero(dados.downloads)} detalhe={<>{numero(dados.downloads_celular)} no celular · <Link href={'/gestao/palco/downloads' + consulta} prefetch={false} className="underline">Ver por dia e mês</Link></>} />
             </div>
 
             {dados.master && (
@@ -65,7 +65,7 @@ export default function PalcoVisao() {
                   <div key={tipo} className="rounded-md border border-line bg-white p-4 sm:p-5">
                     <p className="text-[13.5px] text-ink-muted">{titulo} · {sub}</p>
                     <p className="figs mt-1.5 text-[24px] font-bold leading-none tracking-[-0.02em] text-ink sm:text-[28px]">{t.conversao.toLocaleString('pt-BR')}%</p>
-                    <p className="figs mt-3 text-[13px] text-ink-muted">{numero(t.compraram)} compraram de {numero(t.iniciados)} que testaram</p>
+                    <p className="figs mt-3 text-[13px] text-ink-muted">{numero(t.compraram)} compraram de {numero(t.iniciados)} que testaram · {numero(t.celular)} no celular</p>
                     <Link href={`/gestao/palco/leads-${tipo}-dias${consulta}`} prefetch={false} className={'mt-3 ' + classeBotaoPequeno}>Ver os leads</Link>
                   </div>
                 )

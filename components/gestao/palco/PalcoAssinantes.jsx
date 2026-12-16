@@ -26,7 +26,7 @@ export default function PalcoAssinantes() {
     { rotulo: 'Assinante desde', celula: (a) => quando(a.ativada_em) },
     { rotulo: 'Próxima cobrança', celula: (a) => (a.estado === 'cancelada' ? 'Cancelada em ' + quando(a.cancelada_em) : quando(a.proxima_cobranca)) },
     ...(dados?.master ? [{ rotulo: 'Total pago', direita: true, celula: (a) => moeda(a.total_pago) }] : []),
-    { rotulo: 'Aparelhos', direita: true, celula: (a) => numero(a.aparelhos) },
+    { rotulo: 'Aparelhos', direita: true, celula: (a) => numero(a.aparelhos) + (a.aparelhos_celular ? ` (${numero(a.aparelhos_celular)} celular)` : '') },
     { rotulo: 'Último uso', celula: (a) => diaIso(a.ultimo_uso) },
   ]
 
