@@ -70,6 +70,29 @@ test('resumo do Palco com dados reais de SQLite', { skip: !temPalco && 'migraç�
   assert.equal(r.serie_receita.find((x) => x.chave === '2026-12-03').centavos, 11990)
 })
 
+test('resumo: assinatura paga e pendente conta, checkout abandonado e conta de teste não', { skip: !temPalco && 'migrações do Palco ausentes' }, async () => {
+  const b = bancoPalco()
+  povoar(b)
+  b.prepare("INSERT INTO usuarios (supabase_id, email, criado_em) VALUES ('sub6', 'u6@ex.com', 0), ('sub7', 'Teste@Ex.com', 0)").run()
+  const a = b.prepare(`INSERT INTO assinaturas_mp (referencia, usuario_id, plano, modalidade, estado, valido_ate, ativada_em, cancelada_em, criado_em)
+    VALUES (?, ?, 'proprias', ?, ?, NULL, NULL, ?, 0)`)
+  a.run('r6', 6, 'anual', 'pendente', null) // pagou, mas o evento da assinatura não chegou
+  a.run('r7a', 7, 'mensal', 'cancelada', s('2026-12-04T12:00:00Z')) // checkout abandonado da conta de teste
+  a.run('r8', 1, 'anual', 'cancelada', s('2026-12-04T13:00:00Z')) // checkout abandonado de cliente real
+  const c = b.prepare(`INSERT INTO pagamentos_mp (pagamento_id, referencia, tipo, usuario_id, modalidade, status, valor_centavos, liquido_centavos, pago_em, criado_em, atualizado_em)
+    VALUES (?, ?, 'assinatura', ?, ?, 'approved', ?, ?, ?, 0, 0)`)
+  c.run('p6', 'r6', 6, 'anual', 11990, 11392, s('2026-12-05T12:00:00Z'))
+  c.run('p7', 'r7a', 7, 'mensal', 1990, 1890, s('2026-12-05T12:00:00Z'))
+  const r = await resumoPalco(new D1Local(b), PERIODO, 'dia', AGORA, [' teste@ex.com '])
+  assert.deepEqual(r.assinantes, { ativos: 3, mensais: 1, anuais: 2, vitalicios: 0 })
+  assert.equal(r.mrr, Math.round(1990 + 2 * 11990 / 12))
+  assert.equal(r.movimento.novos, 2) // r2 e r6
+  assert.equal(r.movimento.cancelados, 1) // só r3; r7a e r8 nunca foram ativadas
+  assert.equal(r.financeiro.receita, 13980 + 11990) // sem os R$ 19,90 da conta de teste
+  assert.equal(r.financeiro.cobrancas, 3)
+  assert.equal(r.serie_novos.find((x) => x.chave === '2026-12-05').valor, 1)
+})
+
 test('listas: assinantes, cobranças, leads 3 e 7 dias, downloads e uso', { skip: !temPalco && 'migrações do Palco ausentes' }, async () => {
   const b = bancoPalco()
   povoar(b)
