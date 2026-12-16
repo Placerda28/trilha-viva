@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import Pagina from '@/components/catalogo/Pagina'
 import CabecaPagina from '@/components/catalogo/CabecaPagina'
 import TextoLegal from '@/components/catalogo/TextoLegal'
@@ -15,7 +16,7 @@ export const metadata = {
 
 // Data da última mudança no texto (commit de 10/11/2026). Ao mexer em qualquer
 // seção, atualize aqui.
-const ATUALIZADO = '10/11/2026'
+const ATUALIZADO = '16/12/2026'
 
 // O texto de cada seção é o de antes do redesenho, sem mudança. O id
 // "exclusao-de-dados" é âncora usada em outros lugares: não mudar.
@@ -128,6 +129,36 @@ const secoes = [
     ),
   },
   {
+    id: 'app-palco',
+    titulo: 'App Palco (computador e celular)',
+    corpo: (
+      <>
+        <p>No app Palco, para a sua conta e a licença funcionarem, guardamos:</p>
+        <ul>
+          <li>E-mail e senha da conta (a senha fica só no serviço de login, criptografada).</li>
+          <li>
+            Nome, e-mail e WhatsApp, se você fizer o teste grátis, com o consentimento para ofertas
+            que você escolher.
+          </li>
+          <li>
+            Os aparelhos ligados à conta (até 2): o nome do aparelho, o sistema (Windows ou
+            Android), a versão do app e um código aleatório do aparelho, para a licença.
+          </li>
+          <li>Quantas músicas foram tocadas por dia, para cuidar do acervo e do servidor.</li>
+          <li>
+            Relatos de problema, só quando você envia um: o texto, a versão do app e, se você
+            anexar, a foto da tela e o registro técnico do app.
+          </li>
+        </ul>
+        <p>
+          As VS, setlists, partes e volumes ficam no seu aparelho. O app não pede acesso a
+          contatos, câmera, microfone ou localização: só lê as pastas e arquivos que você escolher
+          para importar.
+        </p>
+      </>
+    ),
+  },
+  {
     id: 'pagamentos',
     titulo: 'Pagamentos',
     corpo: (
@@ -155,7 +186,8 @@ const secoes = [
         Envie um e-mail para {site.email} com o assunto &quot;Excluir meus dados&quot;, a partir do
         e-mail usado na compra (ou informando o número de WhatsApp). Apagamos nome, e-mail,
         WhatsApp, carrinhos e mensagens em até 15 dias e confirmamos por e-mail. Os dados de
-        compras pagas que a lei obriga a guardar (registros fiscais) ficam só pelo prazo legal.
+        compras pagas que a lei obriga a guardar (registros fiscais) ficam só pelo prazo legal. Para
+        apagar a conta do app Palco, veja <Link href="/excluir-conta">Excluir conta</Link>.
       </p>
     ),
   },
