@@ -134,6 +134,13 @@ export default function WhatsappConversas({ fonte = 'suporte' }) {
         </p>
       )}
 
+      {dados && vendas && dados.estado?.pronto && dados.estado.conexao?.conectado === false && (
+        <p role="alert" className="mb-5 rounded border border-red-300 bg-red-50 px-4 py-3 text-[14px] font-semibold text-red-800">
+          O celular de vendas está desconectado da W-API. Nada sai por este número até reconectar no painel da W-API
+          (ler o QR Code). Enquanto isso, o acesso liberado sai pela Meta e o robô tenta de novo nas próximas rodadas.
+        </p>
+      )}
+
       <div role="tablist" aria-label="WhatsApp" className="flex flex-wrap gap-1 border-b border-line">
         {PARTES.map((p) => {
           const ativa = parte === p.id
