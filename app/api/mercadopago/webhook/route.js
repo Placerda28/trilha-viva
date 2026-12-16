@@ -70,7 +70,7 @@ async function liberarAcesso(r, teste) {
     // WA_ACESSO estiver "ativo"; nunca derruba o aviso (ver lib/whatsapp-acesso.js).
     const whatsapp = await enviarAcessoLiberado(process.env, getDB(), { telefone: r.telefone, nome: r.nome, token })
     if (whatsapp !== 'desligado') console.log('whatsapp acesso liberado', whatsapp, r.pagamentoId)
-    saiu = saiu || whatsapp === 'enviado'
+    saiu = saiu || whatsapp === 'enviado' || whatsapp === 'pendente'
   } catch (err) {
     console.error('mp enviar acesso', r.pagamentoId, err?.message)
   } finally {

@@ -60,7 +60,7 @@ async function iniciouTeste(db, email) {
   return Boolean(r)
 }
 
-export async function enviarPalco(env, item, etapa, agora, fetchImpl, logger) {
+export async function enviarPalco(env, item, etapa, agora, fetchImpl, logger, conexaoWapi = null) {
   const db = env.DB
   const numero = telefoneSemPais(item.telefone)
   const origem = etapa === 'pos_compra' ? 'compra' : 'teste'
@@ -73,7 +73,7 @@ export async function enviarPalco(env, item, etapa, agora, fetchImpl, logger) {
     .bind(origem, origemId, etapa, numero, numero, sequenciaDoEnvio(etapa)).run()
   if (!reserva.meta?.changes) return false
   try {
-    const id = await enviarTextoWapi(env, { telefone: numero, texto }, fetchImpl)
+    const id = await enviarTextoWapi(env, { telefone: numero, texto }, fetchImpl, conexaoWapi)
     // Após aceitação, nunca apagar a reserva, mesmo se o registro falhar.
     try {
       await db.prepare(`UPDATE wapi_robo_envios SET estado = 'enviado', enviado_em = ?, wapi_msg_id = ?
@@ -98,6 +98,7 @@ export async function enviarPalco(env, item, etapa, agora, fetchImpl, logger) {
 
 export async function executarPalcoWapi(env, opcoes = {}) {
   const resultado = { enviados: 0 }
+  if (opcoes.conexaoWapi?.conectado === false) return resultado
   if (!configuracaoWapi(env).pronto || (!ativo(env, 'pos_compra') && !ativo(env, 'teste_ultimo_dia'))) return resultado
   const agora = new Date(opcoes.agora || new Date())
   if (!dentroDoHorario(agora) || !env.DB || !env.PALCO_DB) return resultado
@@ -124,7 +125,7 @@ export async function executarPalcoWapi(env, opcoes = {}) {
     const assinante = await assinou(env.PALCO_DB, item.email, item.usuario_id)
     const iniciou = item.etapa === 'pos_compra' ? await iniciouTeste(env.PALCO_DB, item.email) : false
     if (!deveEnviarPalco({ ...pessoa, assinou: assinante, iniciou_teste: iniciou }, item.etapa, segundos)) continue
-    if (await enviarPalco(env, pessoa, item.etapa, agora, fetchImpl, logger)) {
+    if (await enviarPalco(env, pessoa, item.etapa, agora, fetchImpl, logger, opcoes.conexaoWapi)) {
       resultado.enviados += 1
       opcoes.wapiEnviados = (opcoes.wapiEnviados || 0) + 1
     }
