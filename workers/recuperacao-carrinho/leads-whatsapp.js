@@ -101,14 +101,18 @@ async function devolver(db, lead, etapa, novaVez) {
 
 export async function executarLeadsWhatsapp(env, opcoes = {}) {
   const resultado = { enviados: 0, ignorados: 0, falhas: 0 }
+  const agora = new Date(opcoes.agora || new Date())
   const modo = String(env.WA_MODO || 'teste').toLowerCase()
   if (modo !== 'teste' && modo !== 'ativo') return resultado
-  const wapiLigada = env.WAPI_LEADS === '1' && configuracaoWapi(env).pronto
+  const wapiLigada = env.WAPI_LEADS === '1' && configuracaoWapi(env).pronto && opcoes.conexaoWapi?.conectado !== false
+  if (opcoes.conexaoWapi?.conectado === false && env.WAPI_LEADS === '1') {
+    const desde = opcoes.conexaoWapi.desconectado_desde
+    if (!desde || agora.getTime() - new Date(desde.replace(' ', 'T') + 'Z').getTime() < 86400000) return resultado
+  }
   if (!configuracaoMeta(env).ok && !wapiLigada) return resultado
   const db = env.DB
   if (!db) throw new Error('Binding DB não configurado.')
   const logger = opcoes.logger || console
-  const agora = new Date(opcoes.agora || new Date())
   if (!dentroDoHorario(agora)) return resultado
   if (!cabe(db, FIXO)) {
     adiar(db, 'leads_whatsapp', 1)
@@ -172,7 +176,7 @@ export async function executarLeadsWhatsapp(env, opcoes = {}) {
       if (wapiLigada) {
         const texto = textoLead(etapa, lead.nome, `https://trilhaviva.org/${sufixoDoBotaoLead(etapa)}`)
         try {
-          const idWapi = await enviarTextoWapi(env, { telefone: lead.whatsapp, texto }, fetchImpl)
+          const idWapi = await enviarTextoWapi(env, { telefone: lead.whatsapp, texto }, fetchImpl, opcoes.conexaoWapi)
           // A reserva já avançou a etapa. Falha ao gravar o recibo não provoca reenvio.
           try {
             await db.prepare(`INSERT OR IGNORE INTO wapi_mensagens

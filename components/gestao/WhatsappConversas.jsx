@@ -134,6 +134,17 @@ export default function WhatsappConversas({ fonte = 'suporte' }) {
         </p>
       )}
 
+      {dados && vendas && dados.estado?.pronto && dados.estado.conexao?.conectado === false && (
+        <p role="alert" className="mb-5 rounded border border-red-300 bg-red-50 px-4 py-3 text-[14px] font-semibold text-red-800">
+          O celular de vendas está desconectado da W-API.
+          {dados.rodada?.desconectado_desde ? <>
+            {' '}Desde {new Date(dados.rodada.desconectado_desde).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.
+            {' '}A Meta assume os leads e acessos após {new Date(new Date(dados.rodada.desconectado_desde).getTime() + 86400000).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}.
+          </> : ' Aguardando confirmação na próxima rodada.'}
+          {' '}{dados.rodada?.acessos_pendentes || 0} acessos liberados na fila.
+        </p>
+      )}
+
       <div role="tablist" aria-label="WhatsApp" className="flex flex-wrap gap-1 border-b border-line">
         {PARTES.map((p) => {
           const ativa = parte === p.id

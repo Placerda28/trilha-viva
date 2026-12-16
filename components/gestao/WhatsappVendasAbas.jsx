@@ -36,6 +36,7 @@ export function RoboVendas({ dados, onMudou }) {
       <p className="font-semibold text-ink">Envios automáticos</p>
       <p className="mt-1 text-[13.5px] text-ink-muted">Horário: 9h às 20h · limite por rodada: {rodada ? numero(rodada.limite_rodada) : '—'}</p>
       <p className="mt-1 text-[13.5px] text-ink-muted">Última rodada: {rodada ? dataHora(rodada.rodada_em) : 'ainda não registrada'}</p>
+      {rodada?.desconectado_desde && <p className="mt-1 text-[13.5px] text-red-800">Desconectado desde {dataHora(rodada.desconectado_desde)} · {numero(rodada.acessos_pendentes)} acessos na fila</p>}
       {[
         ['leads', 'Funil VS grátis (WAPI_LEADS)'],
         ['pos_compra', 'Pós-compra do Palco (WAPI_POS_COMPRA)'],

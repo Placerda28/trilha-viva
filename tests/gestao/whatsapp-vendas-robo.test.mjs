@@ -31,7 +31,7 @@ test('última rodada traduz as chaves do Worker para estado legível', async () 
   const db = { prepare() { return { first: async () => ({ leads: 1, pos_compra: 0, palco_teste: 1,
     limite_rodada: 20, rodada_em: '2026-12-12 12:00:00' }) } } }
   assert.deepEqual(await lerRodadaWapi(db), { leads: true, pos_compra: false, palco_teste: true,
-    limite_rodada: 20, rodada_em: '2026-12-12T12:00:00Z' })
+    limite_rodada: 20, rodada_em: '2026-12-12T12:00:00Z', desconectado_desde: null, acessos_pendentes: 0 })
 })
 
 test('Worker registra as frentes e o limite da rodada no D1', async () => {

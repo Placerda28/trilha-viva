@@ -16,6 +16,7 @@ function bancoFalso(estado = 'ativo') {
           return this
         },
         async first() {
+          if (sql.includes('FROM tokens')) return { expira_em: '2026-12-23 13:00:00' }
           return sql.includes('whatsapp_estado') ? { estado } : null
         },
         async run() {
@@ -105,4 +106,18 @@ test('W-API falhou: cai no modelo da Meta; sem Meta ligada, falhou', async () =>
 test('sem telefone válido não envia', async () => {
   assert.equal(await enviarAcessoLiberado(ligado, bancoFalso(), { telefone: '123', nome: 'Ana', token: 't' }), 'sem_telefone')
   assert.equal(pedidoAcesso({ telefone: '27999990000', nome: '', token: 'x' }).template.components[0].parameters[0].text, 'tudo bem')
+})
+
+test('W-API desconectada guarda acesso pendente e não chama a Meta', async () => {
+  const db = bancoFalso()
+  const chamadas = []
+  const resultado = await enviarAcessoLiberado({ ...ligado, ...wapi }, db,
+    { telefone: '27999990000', nome: 'Ana', token: 'token-ficticio' }, async (url) => {
+      chamadas.push(url)
+      return Response.json({ connected: false })
+    })
+  assert.equal(resultado, 'pendente')
+  assert.equal(chamadas.length, 1)
+  assert.match(chamadas[0], /fetch-instance/)
+  assert.deepEqual(db.gravadas[0].slice(0, 3), ['27999990000', 'Ana', 'token-ficticio'])
 })

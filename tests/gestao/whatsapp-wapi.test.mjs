@@ -25,6 +25,23 @@ test('não envia desligada; ligada manda para a W-API com 55 e token', async () 
   await assert.rejects(enviarTextoWapi(LIGADO, { telefone: '27999998888', texto: 'x' }, async () => Response.json({ error: true, message: 'x' }, { status: 400 })))
 })
 
+test('celular desconectado da W-API: não envia e devolve 503', async () => {
+  const urls = []
+  const rede = (conectado) => async (url) => {
+    urls.push(url)
+    return url.includes('fetch-instance') ? Response.json({ connected: conectado }) : Response.json({ messageId: 'M2' })
+  }
+  await assert.rejects(enviarTextoWapi(LIGADO, { telefone: '27999998888', texto: 'oi' }, rede(false)), { status: 503 })
+  assert.equal(urls.some((u) => u.includes('send-text')), false)
+  assert.equal(await enviarTextoWapi(LIGADO, { telefone: '27999998888', texto: 'oi' }, rede(true)), 'M2')
+  // Consulta da conexão falhou: não bloqueia o envio.
+  const id = await enviarTextoWapi(LIGADO, { telefone: '27999998888', texto: 'oi' }, async (url) => {
+    if (url.includes('fetch-instance')) throw new Error('rede')
+    return Response.json({ messageId: 'M3' })
+  })
+  assert.equal(id, 'M3')
+})
+
 test('lê o webhook de mensagem recebida e ignora grupo e outra instância', () => {
   const corpo = { event: 'message.received', instanceId: 'T1-ABC', data: { messageId: 'A1', phone: '5527999998888', pushName: 'Ana',
     message: { conversation: 'Quero o Palco' }, type: 'text', fromMe: false, isGroup: false } }

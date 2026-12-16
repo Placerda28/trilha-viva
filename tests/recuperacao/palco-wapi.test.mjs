@@ -76,7 +76,8 @@ test('reserva única impede segundo envio da mesma etapa', async () => {
     } }
   } }
   const env = { DB: db, WAPI_ATIVO: '1', WAPI_INSTANCIA: 'x', WAPI_TOKEN: 'x', WAPI_WEBHOOK_CHAVE: 'x'.repeat(24) }
-  const fetchImpl = async () => { chamadas += 1; return { ok: true, json: async () => ({ messageId: 'm1' }) } }
+  // Conta só o envio; antes dele vem a consulta da conexão (fetch-instance).
+  const fetchImpl = async (url) => { if (url.includes('send-text')) chamadas += 1; return { ok: true, json: async () => ({ messageId: 'm1' }) } }
   const item = { id: 'c1', telefone: base.telefone, nome: 'Paulo' }
   assert.equal(await enviarPalco(env, item, 'pos_compra', new Date(), fetchImpl, console), true)
   assert.equal(await enviarPalco(env, item, 'pos_compra', new Date(), fetchImpl, console), false)
