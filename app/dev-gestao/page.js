@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Casca from '@/components/gestao/Casca'
 import Painel from '@/components/gestao/Painel'
+import { somarPalcoAoPainel } from '@/lib/gestao/geral'
 
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Prévia da gestão', robots: { index: false, follow: false } }
@@ -25,7 +26,7 @@ const ZEROS = resumo(0, 0, 0, 0, 0, 0, 0, 0, 0)
 const nomes = ['Ana Lima', 'Bruno Costa', 'Carla Souza', 'Daniel Alves', 'Elisa Rocha', 'Felipe Melo']
 const ultimas_vendas = nomes.map((nome, i) => ({
   id: i + 1, em: `2026-11-${String(13 - i).padStart(2, '0')}T14:20:00.000Z`,
-  valor_centavos: 8990, forma: 'pix', fonte: i % 2 ? 'Direto' : 'Instagram/Meta',
+  valor_centavos: 8990, forma: 'pix', fonte: i % 2 ? 'Origem não identificada' : 'Instagram',
   campanha: null, cliente: { id: i + 1, nome, email: `cliente${i + 1}@exemplo.com` },
 }))
 const atividade = Array.from({ length: 10 }, (_, i) => ({
@@ -43,8 +44,8 @@ const dados = {
   anterior: resumo(305660, 34, 34, 33, 8990, 41, 29, 4, 70.73),
   serie,
   fontes: [
-    { fonte: 'Instagram/Meta', vendas: 41, centavos: 368590 },
-    { fonte: 'Direto', vendas: 18, centavos: 161820 },
+    { fonte: 'Instagram', vendas: 41, centavos: 368590 },
+    { fonte: 'Origem não identificada', vendas: 18, centavos: 161820 },
     { fonte: 'Google', vendas: 8, centavos: 71920 },
     { fonte: 'VS grátis', vendas: 5, centavos: 43950 },
   ],
@@ -53,6 +54,18 @@ const dados = {
     hoje: { vendas: 3, centavos: 26970 },
     ontem: { vendas: 2, centavos: 17980 },
     mes: { vendas: 31, centavos: 278690 },
+  },
+}
+// ?geral=1: o Painel geral, com o Palco de mentira somado.
+const z = { vendas: 0, centavos: 0 }
+const PALCO = {
+  dias: [{ chave: '2026-11-10', compras: 2, centavos: 13980 }, { chave: '2026-11-12', compras: 3, centavos: 25970 }],
+  atual: { vendas: 5, centavos: 39950 },
+  anterior: { vendas: 1, centavos: 1990 },
+  por_produto: {
+    hoje: { mensal: z, anual: z, acervo_palco: z },
+    ontem: { mensal: { vendas: 2, centavos: 3980 }, anual: { vendas: 1, centavos: 11990 }, acervo_palco: z },
+    mes: { mensal: { vendas: 4, centavos: 7960 }, anual: { vendas: 3, centavos: 35970 }, acervo_palco: { vendas: 1, centavos: 8990 } },
   },
 }
 const avisos = {
@@ -66,13 +79,14 @@ const avisos = {
 // Endereço isolado para conferir o visual sem sessão; em produção responde 404.
 export default async function PreviaGestao({ searchParams }) {
   if (process.env.NODE_ENV === 'production') notFound()
-  const vazio = (await searchParams)?.vazio === '1'
+  const busca = await searchParams
+  const vazio = busca?.vazio === '1'
   const painel = vazio ? {
     ...dados, atual: ZEROS, anterior: ZEROS,
     serie: serie.map((s) => ({ ...s, compras: 0, centavos: 0 })),
     fontes: [], ultimas_vendas: [], atividade: [],
     agora: { hoje: { vendas: 0, centavos: 0 }, ontem: { vendas: 0, centavos: 0 }, mes: { vendas: 0, centavos: 0 } },
-  } : dados
+  } : busca?.geral === '1' ? somarPalcoAoPainel(dados, PALCO) : dados
   return <>
     <style>{'[data-cta-compra],[data-site-chrome]{display:none!important}'}</style>
     <Casca papel="master" email="previa@exemplo.com" avisos={vazio ? { ...avisos, whatsapp_esperando: 0, sem_download: 0 } : avisos} ativo="/gestao">

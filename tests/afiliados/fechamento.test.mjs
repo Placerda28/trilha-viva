@@ -236,8 +236,8 @@ test('estorno depois do fechamento + compra paga de novo: devolução devolve o 
   const original = (await statusDoMes(db, af.id, '2026-11', depois)).saldos.disponivel
   await estornarVenda(db, ids[0], depois) // mediação ou chargeback: o lançamento é o mesmo
   const sessao = db.banco.prepare('SELECT stripe_session_id s FROM compras WHERE id = ?').get(ids[0]).s
-  await restaurarCompra(db, sessao, null)
-  await restaurarCompra(db, sessao, null) // aviso repetido
+  await restaurarCompra(db, sessao, null, depois)
+  await restaurarCompra(db, sessao, null, depois) // aviso repetido
   const dev = db.banco.prepare("SELECT valor_centavos v, status, descricao d FROM afiliados_lancamentos WHERE tipo = 'ajuste'").all()
   assert.deepEqual(dev.map((l) => [l.v, l.status, l.d]), [[2000, 'pendente', `Devolução: compra #${ids[0]} confirmada`]])
   const s = await statusDoMes(db, af.id, '2026-11', depois)

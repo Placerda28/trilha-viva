@@ -1,5 +1,5 @@
 // Cores e marca desenhadas para o satori (next/og), usadas pelas imagens de
-// compartilhamento: a da home (app/opengraph-image.jsx) e a capa de cada artigo.
+// compartilhamento: a capa de cada artigo.
 export const INK = '#0D0D0D'
 export const PAPER = '#F2F3F5'
 export const MUTED = '#5C5C5C'

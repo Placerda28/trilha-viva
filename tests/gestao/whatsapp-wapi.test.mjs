@@ -56,14 +56,18 @@ test('lê o formato real da W-API (webhookReceived), põe o 9 e ignora o que o s
   const real = { event: 'webhookReceived', instanceId: 'T1-ABC', isGroup: false, isNewsletter: false, messageId: 'R1', fromMe: false,
     chat: { id: '183455595199545@lid' }, sender: { id: '559992249708', senderLid: '183455595199545@lid', pushName: 'Ana' },
     fromApi: false, msgContent: { conversation: 'TESTE DE WEBHOOK' } }
-  assert.deepEqual(mensagemDoWebhook(real, 'T1-ABC'), { wapi_msg_id: 'R1', telefone: '99992249708', nome_perfil: 'Ana', direcao: 'entrada', tipo: 'text', texto: 'TESTE DE WEBHOOK' })
+  assert.deepEqual(mensagemDoWebhook(real, 'T1-ABC'), { wapi_msg_id: 'R1', telefone: '99992249708', nome_perfil: 'Ana', direcao: 'entrada', tipo: 'text', texto: 'TESTE DE WEBHOOK', lid: '183455595199545@lid' })
   assert.equal(mensagemDoWebhook({ ...real, fromApi: true }, 'T1-ABC'), null)
   assert.equal(mensagemDoWebhook({ ...real, isGroup: true }, 'T1-ABC'), null)
   const doCelular = mensagemDoWebhook({ ...real, event: 'webhookDelivery', fromMe: true, chat: { id: '5527999998888' } }, 'T1-ABC')
   assert.equal(doCelular.direcao, 'saida')
   assert.equal(doCelular.telefone, '27999998888')
   assert.equal(doCelular.nome_perfil, null)
-  assert.equal(mensagemDoWebhook({ ...real, fromMe: true, chat: { id: '183455595199545@lid' } }, 'T1-ABC'), null)
+  // Enviada pelo celular só com @lid: sai sem telefone e com o lid, para o webhook resolver em wapi_lids.
+  const soLid = mensagemDoWebhook({ ...real, fromMe: true, chat: { id: '183455595199545@lid' } }, 'T1-ABC')
+  assert.equal(soLid.direcao, 'saida')
+  assert.equal(soLid.telefone, '')
+  assert.equal(soLid.lid, '183455595199545@lid')
   const audio = mensagemDoWebhook({ ...real, msgContent: { audioMessage: { seconds: 3 } } }, 'T1-ABC')
   assert.equal(audio.tipo, 'audio')
   assert.equal(audio.texto, '[audio]')

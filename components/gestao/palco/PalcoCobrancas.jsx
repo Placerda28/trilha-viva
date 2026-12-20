@@ -15,7 +15,7 @@ export default function PalcoCobrancas() {
   const colunas = [
     { rotulo: 'Data', celula: (c) => quando(c.em, true) },
     { rotulo: 'Cliente', celula: (c) => <span className="break-all">{c.email || '—'}</span> },
-    { rotulo: 'Produto', celula: (c) => (c.tipo === 'vitalicio' ? 'Acervo Vitalício' : 'Assinatura ' + (NOMES_PLANO[c.modalidade] || '').toLowerCase()) },
+    { rotulo: 'Produto', celula: (c) => (c.tipo === 'vitalicio' ? 'Acervo Vitalício' : c.tipo === 'assinatura' ? 'Assinatura ' + (NOMES_PLANO[c.modalidade] || '').toLowerCase() : 'Outro') },
     { rotulo: 'Situação', celula: (c) => STATUS[c.status] || c.status },
     { rotulo: 'Valor', direita: true, celula: (c) => moeda(c.valor_centavos) },
     { rotulo: 'Líquido', direita: true, celula: (c) => (c.liquido_centavos === null ? '—' : moeda(c.liquido_centavos)) },

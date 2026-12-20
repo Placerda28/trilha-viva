@@ -50,8 +50,18 @@ export const GET = rotaPalco(async (req, admin) => {
   const db = palcoDB()
 
   let dados
-  if (visao === 'resumo') dados = await resumoPalco(db, periodo, agrupar)
-  else if (visao === 'assinantes') dados = await listarAssinantes(db, { busca, estado: p.get('estado') || '', pagina })
+  if (visao === 'resumo') {
+    const ate = p.get('previsao_ate')
+    if (ate !== null && !validarPeriodo(ate, ate).ok) throw new FalhaPalco('Data de previsão inválida.', 400)
+    dados = await resumoPalco(db, periodo, agrupar, undefined, ate)
+    if (!master) {
+      delete dados.previsao
+      for (const faixa of Object.values(dados.vendas_agora)) {
+        delete faixa.mensal.centavos
+        delete faixa.anual.centavos
+      }
+    }
+  } else if (visao === 'assinantes') dados = await listarAssinantes(db, { busca, estado: p.get('estado') || '', pagina })
   else if (visao === 'cobrancas') dados = await listarCobrancas(db, periodo, pagina)
   else if (visao === 'downloads') dados = await downloadsPalco(db, periodo, agrupar)
   else if (visao === 'uso') dados = await usoPalco(db, periodo, agrupar)

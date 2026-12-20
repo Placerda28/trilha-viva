@@ -83,7 +83,52 @@ function UltimasVendas({ vendas, aoMudar }) {
   )
 }
 
-export default function Painel({ painel, avisos, agora, agrupar = 'dia', onAgrupar, aoMudar }) {
+const PRODUTOS = [
+  ['acervo', 'Acervo · 2.000 VS'],
+  ['mensal', 'Palco · mensal'],
+  ['anual', 'Palco · anual'],
+  ['acervo_palco', 'Acervo comprado no Palco'],
+]
+
+// Só no Painel geral: quantas vendas e quanto cada produto fez hoje, ontem e no mês.
+function PorProduto({ dados }) {
+  const celula = (v) => (
+    <td className="px-2 py-2.5 text-right align-top sm:px-3">
+      <span className="block font-semibold text-ink">{numero(v.vendas)}</span>
+      <span className="block text-[12px] text-ink-muted">{reais(v.centavos)}</span>
+    </td>
+  )
+  return (
+    <Cartao id="painel-produtos" titulo="Vendas por produto">
+      <div className="mt-3 overflow-x-auto">
+        <table className="figs w-full min-w-[300px] text-[13.5px]">
+          <caption className="sr-only">Vendas e valor bruto por produto: hoje, ontem e este mês</caption>
+          <thead>
+            <tr className="border-b border-line text-[12.5px] text-ink-muted">
+              <th scope="col" className="py-2 pr-2 text-left font-semibold">Produto</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold sm:px-3">Hoje</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold sm:px-3">Ontem</th>
+              <th scope="col" className="px-2 py-2 text-right font-semibold sm:px-3">Este mês</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PRODUTOS.filter(([chave]) => dados.hoje[chave]).map(([chave, nome]) => (
+              <tr key={chave} className="border-b border-line last:border-0">
+                <th scope="row" className="py-2.5 pr-2 text-left align-top font-medium text-ink">{nome}</th>
+                {celula(dados.hoje[chave])}
+                {celula(dados.ontem[chave])}
+                {celula(dados.mes[chave])}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {dados.hoje.mensal && <p className="mt-2 text-[12.5px] text-ink-muted">No Palco conta cada cobrança aprovada, renovação inclusa.</p>}
+    </Cartao>
+  )
+}
+
+export default function Painel({ painel, avisos, agora, agrupar = 'dia', onAgrupar, aoMudar, titulo = 'Painel' }) {
   const { atual, anterior, serie, fontes, ultimas_vendas: vendas, atividade } = painel
   const porDia = serie.map((s) => s.centavos)
   const porDiaCompras = serie.map((s) => s.compras)
@@ -93,9 +138,10 @@ export default function Painel({ painel, avisos, agora, agrupar = 'dia', onAgrup
   return (
     <>
       <CabecalhoPagina
-        titulo="Painel"
+        titulo={titulo}
         texto={
-          'O que vendeu, de onde veio e o que precisa de você. As setas comparam com o período anterior (' +
+          (painel.geral ? 'Tudo que vendeu: Acervo + Palco mensal e anual.' : 'O que vendeu, de onde veio e o que precisa de você.') +
+          ' As setas comparam com o período anterior (' +
           diaPorExtenso(painel.anterior_de) +
           (painel.anterior_de === painel.anterior_ate ? '' : ' a ' + diaPorExtenso(painel.anterior_ate)) +
           ').'
@@ -120,12 +166,15 @@ export default function Painel({ painel, avisos, agora, agrupar = 'dia', onAgrup
           variacao={variacao(atual.faturamento_centavos, anterior.faturamento_centavos)}
           serie={porDia}
           rotuloSerie="Faturamento por dia"
+          detalhe={painel.geral ? 'Acervo ' + reais(painel.acervo_atual.faturamento_centavos) + ' · Palco ' + reais(painel.palco_atual.centavos)
+            : painel.acervo_no_palco ? 'Site ' + reais(painel.acervo_atual.faturamento_centavos) + ' · no app ' + reais(painel.palco_atual.centavos) : undefined}
         />
         <Kpi
           rotulo="Vendas"
           valor={numero(atual.vendas)}
           variacao={variacao(atual.vendas, anterior.vendas)}
-          detalhe={numero(atual.clientes_novos) + ' clientes novos'}
+          detalhe={painel.geral ? 'Acervo ' + numero(painel.acervo_atual.vendas) + ' · Palco ' + numero(painel.palco_atual.vendas)
+            : painel.acervo_no_palco ? 'Site ' + numero(painel.acervo_atual.vendas) + ' · no app ' + numero(painel.palco_atual.vendas) : numero(atual.clientes_novos) + ' clientes novos'}
           serie={porDiaCompras}
           rotuloSerie="Vendas por dia"
         />
@@ -163,6 +212,9 @@ export default function Painel({ painel, avisos, agora, agrupar = 'dia', onAgrup
           />
         }
       />
+
+      {painel.por_produto && <div className="mt-4"><PorProduto dados={painel.por_produto} /></div>}
+      {painel.palco_indisponivel && <p role="status" className="mt-4 rounded-md border border-line bg-white px-4 py-3 text-[13.5px] text-ink-muted">O banco do Palco não respondeu: estes números são só do Acervo.</p>}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <div>

@@ -30,6 +30,17 @@ export async function POST(req) {
 
   const db = getDB()
   if (!db) return Response.json({ ok: false }, { status: 503 })
+  // Guarda lid → telefone de quem escreveu, para achar o número das mensagens enviadas pelo celular.
+  if (msg.lid && msg.telefone) {
+    await db.prepare(`INSERT INTO wapi_lids (lid, telefone) VALUES (?, ?)
+      ON CONFLICT(lid) DO UPDATE SET telefone = excluded.telefone, atualizado_em = datetime('now')`)
+      .bind(msg.lid, msg.telefone).run().catch(() => {})
+  }
+  if (!msg.telefone) {
+    const conhecido = await db.prepare('SELECT telefone FROM wapi_lids WHERE lid = ?').bind(msg.lid).first().catch(() => null)
+    if (!conhecido?.telefone) return Response.json({ ok: true })
+    msg.telefone = conhecido.telefone
+  }
   await db.prepare(`INSERT OR IGNORE INTO wapi_mensagens (wapi_msg_id, telefone, nome_perfil, direcao, tipo, texto, enviado_por)
     VALUES (?, ?, ?, ?, ?, ?, ?)`)
     .bind(msg.wapi_msg_id, msg.telefone, msg.nome_perfil, msg.direcao, msg.tipo, msg.texto, msg.direcao === 'saida' ? 'celular' : null)

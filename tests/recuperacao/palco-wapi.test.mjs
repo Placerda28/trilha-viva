@@ -83,3 +83,12 @@ test('reserva única impede segundo envio da mesma etapa', async () => {
   assert.equal(await enviarPalco(env, item, 'pos_compra', new Date(), fetchImpl, console), false)
   assert.equal(chamadas, 1)
 })
+
+test('aviso de prazo: só teste de conta, nunca o teste sem login', async () => {
+  const { candidatosTeste } = await import('../../workers/recuperacao-carrinho/palco-wapi.js')
+  let sql = ''
+  const db = { prepare: (q) => { sql = q; return { bind: () => ({ all: async () => ({ results: [] }) }) } } }
+  await candidatosTeste(db, 1_800_000_000)
+  assert.ok(sql.includes("t.tipo IN ('conta3', 'conta7')"))
+  assert.ok(!sql.includes('palco-teste-sem-conta'))
+})

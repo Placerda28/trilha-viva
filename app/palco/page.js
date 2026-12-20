@@ -6,7 +6,7 @@ import { BarraPedirLink } from '@/components/palco/PedirLink'
 import { Confianca, Dores, Duvidas } from '@/components/palco/SecoesPalco'
 import { duvidas } from '@/components/palco/dados'
 import { palcoEstado } from '@/lib/palco'
-import { OG_IMAGEM, site } from '@/lib/site'
+import { site } from '@/lib/site'
 import { ldJson } from '@/lib/safe'
 
 // Vitrine do Palco (MUDANÇAS §9, campanha de 10/12/2026). Página ESTÁTICA: o
@@ -22,7 +22,7 @@ export const metadata = {
   title,
   description,
   alternates: { canonical: '/palco' },
-  openGraph: { images: OG_IMAGEM, title, description, url: `${site.url}/palco` },
+  openGraph: { images: ['/palco/opengraph-image.png'], title, description, url: `${site.url}/palco` },
 }
 
 export default function PalcoPage() {

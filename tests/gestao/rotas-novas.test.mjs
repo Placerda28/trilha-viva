@@ -81,14 +81,16 @@ test('lib/cota.js e datas.js calculam o mesmo início do dia', () => {
 })
 
 test('rotuloFonte e agruparFontes dão nomes legíveis', () => {
-  assert.equal(rotuloFonte('ig'), 'Instagram/Meta')
-  assert.equal(rotuloFonte('Facebook'), 'Instagram/Meta')
+  assert.equal(rotuloFonte('ig'), 'Instagram')
+  assert.equal(rotuloFonte('Facebook'), 'Facebook')
+  assert.equal(rotuloFonte('meta'), 'Anúncio Meta')
   assert.equal(rotuloFonte('google'), 'Google')
   assert.equal(rotuloFonte('email', true, 'lead'), 'VS grátis')
   assert.equal(rotuloFonte('vs-gratis'), 'VS grátis')
-  assert.equal(rotuloFonte(null, true), 'Direto')
+  assert.equal(rotuloFonte(null, true), 'Origem não identificada')
   assert.equal(rotuloFonte('', false), 'Sem registro')
-  assert.equal(rotuloFonte('chatgpt.com'), 'chatgpt.com')
+  assert.equal(rotuloFonte('chatgpt.com'), 'ChatGPT')
+  assert.equal(rotuloFonte('tiktok'), 'tiktok')
   const grupos = agruparFontes([
     { utm_source: 'ig', registrado: 1, vendas: 2, centavos: 100 },
     { utm_source: 'fb', registrado: 1, vendas: 1, centavos: 50 },
@@ -96,7 +98,8 @@ test('rotuloFonte e agruparFontes dão nomes legíveis', () => {
   ])
   assert.deepEqual(grupos, [
     { fonte: 'Sem registro', vendas: 5, centavos: 10 },
-    { fonte: 'Instagram/Meta', vendas: 3, centavos: 150 },
+    { fonte: 'Instagram', vendas: 2, centavos: 100 },
+    { fonte: 'Facebook', vendas: 1, centavos: 50 },
   ])
 })
 
@@ -147,7 +150,7 @@ test('painel: números do período, anterior, fontes, últimas vendas e atividad
   assert.equal(p.anterior.carrinhos, 1)
   assert.equal(p.serie.length, 31)
   assert.equal(p.serie.reduce((t, d) => t + d.centavos, 0), 49300)
-  assert.deepEqual(p.fontes.map((f) => [f.fonte, f.vendas]).sort(), [['Direto', 1], ['Instagram/Meta', 1], ['VS grátis', 1]])
+  assert.deepEqual(p.fontes.map((f) => [f.fonte, f.vendas]).sort(), [['Instagram', 1], ['Origem não identificada', 1], ['VS grátis', 1]])
   assert.equal(p.ultimas_vendas.length, 4)
   assert.equal(p.ultimas_vendas[0].cliente.email, 'caio@example.com')
   assert.equal(p.ultimas_vendas[0].fonte, 'VS grátis')

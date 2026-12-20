@@ -174,7 +174,7 @@ test('saque desconta ajuste negativo e respeita o mínimo configurado', async ()
   await vendas(db, af, 2)
   await fechar(db)
   db.banco
-    .prepare("INSERT INTO afiliados_lancamentos (afiliado_id, tipo, mes_referencia, valor_centavos, descricao) VALUES (?, 'ajuste', '2026-12', -500, 'x')")
+    .prepare("INSERT INTO afiliados_lancamentos (afiliado_id, tipo, mes_referencia, valor_centavos, descricao, disponivel_em) VALUES (?, 'ajuste', '2026-12', -500, 'x', '2026-12-01 00:00:00')")
     .run(af.id)
   assert.equal((await pedirSaque(db, af.id, FECHA)).valor_centavos, 2500)
 

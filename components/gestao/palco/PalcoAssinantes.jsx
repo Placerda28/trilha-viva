@@ -7,13 +7,14 @@ import Segmentos from '../Segmentos'
 import { moeda, numero } from '../formato'
 import { NOMES_ESTADO, NOMES_PLANO, Tabela, classeBotaoPequeno, diaIso, quando, usePalco } from './comum'
 
+// "Assinantes" = quem chegou a ativar. "Tentativas" = checkout que nunca ativou.
 const FILTROS = [
-  { id: '', rotulo: 'Todos' }, { id: 'ativa', rotulo: 'Ativos' }, { id: 'pagamento_recusado', rotulo: 'Pagamento recusado' },
-  { id: 'cancelada', rotulo: 'Cancelados' }, { id: 'pendente', rotulo: 'Pendentes' },
+  { id: 'pagantes', rotulo: 'Assinantes' }, { id: 'ativa', rotulo: 'Ativos' }, { id: 'pagamento_recusado', rotulo: 'Pagamento recusado' },
+  { id: 'cancelada', rotulo: 'Cancelados' }, { id: 'tentativas', rotulo: 'Tentativas' }, { id: '', rotulo: 'Todos' },
 ]
 
 export default function PalcoAssinantes() {
-  const [estado, setEstado] = useState('')
+  const [estado, setEstado] = useState('pagantes')
   const [busca, setBusca] = useState('')
   const [q, setQ] = useState('')
   const [pagina, setPagina] = useState(1)

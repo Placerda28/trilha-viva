@@ -31,6 +31,7 @@ export const MENU = [
   {
     grupo: 'Acervo',
     itens: [
+      { href: '/gestao/acervo', rotulo: 'Visão do Acervo', curto: 'Acervo', icone: 'painel' },
       { href: '/gestao/vendas', rotulo: 'Pedidos', icone: 'vendas' },
       { href: '/gestao/clientes', rotulo: 'Clientes', icone: 'clientes' },
       { href: '/gestao/cupons', rotulo: 'Cupons', icone: 'cupons' },

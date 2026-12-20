@@ -42,7 +42,9 @@ function EsqueletoPainel() {
   )
 }
 
-export default function PainelTela() {
+// escopo 'geral' (Painel: Acervo + Palco) ou 'acervo' (Acervo › Visão do Acervo, só o pacote).
+export default function PainelTela({ escopo = 'geral' }) {
+  const titulo = escopo === 'acervo' ? 'Visão do Acervo' : 'Painel'
   const periodo = usePeriodo()
   const avisos = useAvisosDaCasca()
   const [agrupar, setAgrupar] = useState('dia')
@@ -56,14 +58,14 @@ export default function PainelTela() {
 
   const efetivo = agruparPara(periodo.de, periodo.ate, agrupar)
   const url = periodo.valido
-    ? '/api/gestao/painel?de=' + periodo.de + '&ate=' + periodo.ate + '&agrupar=' + efetivo
+    ? '/api/gestao/painel?de=' + periodo.de + '&ate=' + periodo.ate + '&agrupar=' + efetivo + '&escopo=' + escopo
     : null
   const { dados, erro, carregando } = useGestao(url, tentativa)
 
   if (!periodo.valido) {
     return (
       <>
-        <CabecalhoPagina titulo="Painel" comPeriodo />
+        <CabecalhoPagina titulo={titulo} comPeriodo />
         <div role="alert" className="rounded-md border border-signal/40 bg-white px-5 py-4">
           <p className="text-[14.5px] text-ink">{periodo.erro}</p>
           <button
@@ -81,7 +83,7 @@ export default function PainelTela() {
   if (erro && !dados) {
     return (
       <>
-        <CabecalhoPagina titulo="Painel" comPeriodo />
+        <CabecalhoPagina titulo={titulo} comPeriodo />
         <Aviso erro={erro} onTentar={() => setTentativa((n) => n + 1)} />
       </>
     )
@@ -90,7 +92,7 @@ export default function PainelTela() {
   if (!dados) {
     return (
       <>
-        <CabecalhoPagina titulo="Painel" comPeriodo />
+        <CabecalhoPagina titulo={titulo} comPeriodo />
         <EsqueletoPainel />
       </>
     )
@@ -109,8 +111,9 @@ export default function PainelTela() {
         agrupar={efetivo}
         onAgrupar={setAgrupar}
         aoMudar={() => setTentativa((n) => n + 1)}
+        titulo={titulo}
       />
-      <ResumoPalcoPainel />
+      {escopo === 'geral' && <ResumoPalcoPainel />}
     </div>
   )
 }

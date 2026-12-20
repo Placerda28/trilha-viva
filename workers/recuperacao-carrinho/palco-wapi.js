@@ -34,15 +34,15 @@ async function candidatosCompra(db, corte, inicio) {
     ORDER BY c.pago_em DESC LIMIT 100`).bind(corte, inicio).all())
 }
 
-async function candidatosTeste(db, agora) {
+// Só teste de conta (iniciado com login no app). O teste sem conta fica de fora: a pessoa nunca entrou
+// com login e recebia "último dia" do teste (17/12/2026).
+export async function candidatosTeste(db, agora) {
   return linhas(await db.prepare(`SELECT t.usuario_id, u.email, t.inicio, t.fim, t.tipo,
       (SELECT l.nome FROM leads l WHERE l.usuario_id = t.usuario_id ORDER BY l.inicio DESC LIMIT 1) AS nome,
       (SELECT l.celular FROM leads l WHERE l.usuario_id = t.usuario_id ORDER BY l.inicio DESC LIMIT 1) AS telefone
     FROM testes t JOIN usuarios u ON u.id = t.usuario_id
     WHERE t.tipo IN ('conta3', 'conta7') AND t.fim >= ? AND t.fim <= ?
-    UNION ALL SELECT NULL, l.email, l.inicio, l.fim, 'sem_conta', l.nome, l.celular
-    FROM leads l WHERE l.origem = 'palco-teste-sem-conta' AND l.fim >= ? AND l.fim <= ?
-    ORDER BY fim DESC LIMIT 100`).bind(agora - 30 * DIA, agora + DIA, agora - 30 * DIA, agora + DIA).all())
+    ORDER BY t.fim DESC LIMIT 100`).bind(agora - 30 * DIA, agora + DIA).all())
 }
 
 async function assinou(db, email, usuarioId) {

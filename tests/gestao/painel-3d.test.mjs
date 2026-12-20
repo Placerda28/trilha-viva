@@ -13,7 +13,7 @@ test('menu une Acervo e Palco na ordem pedida e atalho mantém Pedidos', () => {
   const fonte = ler('components/gestao/BarraLateral.jsx')
   const menu = runInNewContext(fonte.slice(fonte.indexOf('export const MENU = '), fonte.indexOf('// O número do item:')).replace('export const', 'const') + '; MENU')
   assert.deepEqual(Array.from(menu, (g) => g.grupo), ['Visão geral', 'Acervo', 'Palco', 'Atendimento', 'Marketing', 'Sistema'])
-  assert.deepEqual(Array.from(menu[1].itens, (i) => i.rotulo), ['Pedidos', 'Clientes', 'Cupons', 'Carrinhos', 'Downloads das VS'])
+  assert.deepEqual(Array.from(menu[1].itens, (i) => i.rotulo), ['Visão do Acervo', 'Pedidos', 'Clientes', 'Cupons', 'Carrinhos', 'Downloads das VS'])
   assert.deepEqual(Array.from(menu[2].itens, (i) => i.rotulo),
     ['Visão do Palco', 'Assinantes', 'Cobranças', 'Cupons do Palco', 'Liberar de graça', 'Leads 3 dias', 'Leads 7 dias', 'Downloads do app', 'Uso', 'Suporte'])
   assert.equal(menu[2].itens[0].href, '/gestao/palco')
@@ -22,8 +22,8 @@ test('menu une Acervo e Palco na ordem pedida e atalho mantém Pedidos', () => {
   }
   assert.deepEqual(Array.from(menu[3].itens, (i) => i.rotulo), ['WhatsApp Suporte', 'WhatsApp Vendas', 'Instagram'])
   assert.deepEqual(Array.from(menu[4].itens, (i) => i.rotulo), ['Campanhas', 'Leads VS grátis', 'Afiliados'])
-  assert.equal(menu[1].itens[0].href, '/gestao/vendas')
-  assert.equal(menu[1].itens[0].icone, 'vendas')
+  assert.equal(menu[1].itens[1].href, '/gestao/vendas')
+  assert.equal(menu[1].itens[1].icone, 'vendas')
   assert.match(ler('components/gestao/NavCelular.jsx'), /const ATALHOS = \['painel', 'vendas', 'clientes', 'whatsapp'\]/)
 })
 
