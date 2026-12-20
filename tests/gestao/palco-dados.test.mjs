@@ -57,6 +57,15 @@ test('MRR, financeiro e corte de valores para membro', () => {
   assert.deepEqual(semValores({ mrr: 1, assinantes: { ativos: 2 }, lista: [{ email: 'a', total_pago: 3 }] }), { assinantes: { ativos: 2 }, lista: [{ email: 'a' }] })
 })
 
+test('origem das assinaturas ativadas no período vem da UTM gravada no checkout', { skip: !temPalco && 'migrações do Palco ausentes' }, async () => {
+  const b = bancoPalco()
+  povoar(b)
+  const db = new D1Local(b)
+  assert.deepEqual((await resumoPalco(db, PERIODO, 'dia', AGORA)).origens, [{ fonte: 'Sem registro', criativo: null, assinaturas: 1 }])
+  b.prepare("UPDATE assinaturas_mp SET utm_source = 'ig', utm_content = 'reels-culto' WHERE referencia = 'r2'").run()
+  assert.deepEqual((await resumoPalco(db, PERIODO, 'dia', AGORA)).origens, [{ fonte: 'Instagram', criativo: 'reels-culto', assinaturas: 1 }])
+})
+
 test('resumo do Palco com dados reais de SQLite', { skip: !temPalco && 'migrações do Palco ausentes' }, async () => {
   const b = bancoPalco()
   povoar(b)

@@ -8,7 +8,7 @@ import Grafico from '../Grafico'
 import Kpi from '../Kpi'
 import Segmentos from '../Segmentos'
 import { moeda, numero } from '../formato'
-import { AGRUPAMENTOS, classeBotaoPequeno, usePalco } from './comum'
+import { AGRUPAMENTOS, classeBotaoPequeno, Tabela, usePalco } from './comum'
 
 // Visão do Palco: assinatura (MRR, ativos, churn, tempo médio, LTV), dinheiro do período,
 // funil dos testes de 3 e 7 dias e downloads do app. Sem valores para o membro da equipe.
@@ -101,6 +101,15 @@ export default function PalcoVisao() {
                 )
               })}
             </div>
+
+            <h2 className="mt-8 text-[20px] font-semibold text-ink">De onde vêm as assinaturas</h2>
+            <p className="mt-1 text-[13px] text-ink-muted">Assinaturas ativadas no período, pela origem e pelo criativo do anúncio. Gravado desde 20/12/2026.</p>
+            {!dados.origens?.length ? <p className="mt-3 text-[13.5px] text-ink-muted">Nenhuma assinatura ativada no período.</p> : (
+              <Tabela rotulo="Assinaturas por origem" linhas={dados.origens} chave={(o, i) => i}
+                colunas={[{ rotulo: 'Origem', celula: (o) => o.fonte },
+                  { rotulo: 'Criativo', celula: (o) => o.criativo || '—' },
+                  { rotulo: 'Assinaturas', direita: true, celula: (o) => numero(o.assinaturas) }]} />
+            )}
 
             <Grafico serie={dados.serie_novos} titulo="Novos assinantes" formato="numero" unidade="assinantes" />
             <Grafico serie={dados.serie_downloads} titulo="Downloads do app" formato="numero" unidade="downloads" />

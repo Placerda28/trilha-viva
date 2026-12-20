@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { destinoMercadoPago, montarPedidoPalco, precosPalco } from '@/lib/palco-checkout.mjs'
+import { COOKIE_ORIGEM, lerCookie, lerCookieOrigem } from '@/lib/rastreio'
 import { priceBRL } from '@/lib/site'
 import styles from './compra.module.css'
 import ContaAssinatura from './ContaAssinatura'
@@ -113,7 +114,8 @@ export default function CompraPalco({ acervo = false }) {
   async function pagar(evento) {
     evento.preventDefault()
     // Digitou e não clicou em Aplicar: vai assim mesmo; o Palco confere e recusa se não valer.
-    const pedido = montarPedidoPalco(ticket.current, plano, comCupom?.plano === plano ? comCupom.codigo : cupom)
+    const origem = lerCookieOrigem(lerCookie(document.cookie, COOKIE_ORIGEM))?.ultimo || null
+    const pedido = montarPedidoPalco(ticket.current, plano, comCupom?.plano === plano ? comCupom.codigo : cupom, origem)
     if (enviando.current || !pedido) return
 
     enviando.current = true

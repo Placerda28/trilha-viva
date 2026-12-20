@@ -11,6 +11,8 @@ test('checkout do Palco envia somente ticket e plano no JSON para os três produ
     assert.equal(pedido.redirect, 'error')
     assert.deepEqual(JSON.parse(pedido.body), { ticket: 'ticket&teste', plano })
   }
+  const origem = { source: 'ig', medium: 'paid', campaign: 'c', content: 'criativo-1' }
+  assert.deepEqual(JSON.parse(montarPedidoPalco('t', 'mensal', 'promo', origem).body), { ticket: 't', plano: 'mensal', cupom: 'PROMO', origem })
   assert.equal(montarPedidoPalco('', 'mensal'), null)
   assert.equal(montarPedidoPalco('ticket', 'toString'), null)
 })
