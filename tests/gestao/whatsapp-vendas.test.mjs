@@ -39,7 +39,7 @@ test('leitura marca só entradas pendentes; totais viram números', async () => 
   assert.deepEqual(await totaisVendas(db), { conversas: 2, nao_lidas: 3, enviadas: 4 })
   await marcarLidaVendas(db, '27999998888')
   assert.equal(telefone, '27999998888')
-  assert.match(sql, /direcao = 'entrada' AND lida_em IS NULL/)
+  assert.match(sql, /direcao = 'entrada' AND \(lida_em IS NULL OR lida_em = ''\)/)
 })
 
 test('envio de vendas recusa texto longo antes de chamar a W-API', async () => {

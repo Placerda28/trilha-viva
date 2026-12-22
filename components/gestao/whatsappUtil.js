@@ -66,9 +66,9 @@ export function ultimaMensagem(c) {
   return c.mensagens.length ? c.mensagens[c.mensagens.length - 1] : null
 }
 
-// A última mensagem é do cliente e ainda dá para responder (janela de 24 h).
-export function aguardandoVoce(c) {
-  return c.janela_aberta && ultimaMensagem(c)?.direcao === 'entrada'
+// Marcada como não lida, ou mensagem do cliente que ninguém abriu na gestão, ainda sem resposta e dentro da janela de 24 h.
+export function naoLida(c) {
+  return c.marcada_nao_lida || (c.nao_lidas > 0 && c.janela_aberta && ultimaMensagem(c)?.direcao === 'entrada')
 }
 
 export function fimDaJanela(c) {

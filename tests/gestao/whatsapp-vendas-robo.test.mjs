@@ -2,7 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { consultarSequenciasVendas, lerRodadaWapi } from '../../lib/gestao/whatsapp-vendas-robo.js'
 import { gravarRodadaWapi } from '../../workers/recuperacao-carrinho/wapi-estado-rodada.js'
-import { contarNaoLidasVendas } from '../../lib/gestao/whatsapp-vendas.js'
+import { contarNaoLidasVendas, listarConversasVendas, marcarLidaVendas, marcarNaoLidaVendas } from '../../lib/gestao/whatsapp-vendas.js'
+import { consultarAvisos } from '../../lib/gestao/avisos.js'
+import { marcarLida, marcarNaoLida } from '../../lib/gestao/whatsapp.js'
+import { criarBanco, D1Local } from './_d1local.mjs'
 
 test('sequências de vendas contam envios, reservas e descadastros por frente', async () => {
   const sqls = []
@@ -43,10 +46,34 @@ test('Worker registra as frentes e o limite da rodada no D1', async () => {
   assert.deepEqual(valores, [1, 0, 1, 20])
 })
 
-test('contador de vendas observa a última mensagem, mesmo que já tenha sido lida', async () => {
+test('contador de vendas só conta a última mensagem do cliente ainda não lida', async () => {
   let sql
   const db = { prepare(query) { sql = query; return { first: async () => ({ n: 2 }) } } }
   assert.equal(await contarNaoLidasVendas(db), 2)
   assert.match(sql, /m\.direcao = 'entrada'/)
-  assert.doesNotMatch(sql, /lida_em/)
+  assert.match(sql, /m\.lida_em IS NULL/)
+})
+
+test('marcar como não lida volta a contar no menu, em vendas e no suporte; abrir limpa', async () => {
+  const b = criarBanco()
+  for (const tabela of ['wapi_mensagens', 'whatsapp_mensagens']) {
+    b.exec(`INSERT INTO ${tabela} (telefone, direcao, texto, criado_em) VALUES
+      ('27911110000', 'entrada', 'oi', datetime('now', '-3 days')), ('27911110000', 'saida', 'olá', datetime('now', '-2 days')),
+      ('27922220000', 'entrada', 'oi', datetime('now', '-1 hour'))`)
+  }
+  const db = new D1Local(b)
+  const contadores = async () => {
+    const a = await consultarAvisos(db)
+    return [a.whatsapp_vendas_esperando, a.whatsapp_esperando]
+  }
+  assert.deepEqual(await contadores(), [1, 1]) // a respondida não conta
+  await marcarNaoLidaVendas(db, '27911110000')
+  await marcarNaoLida(db, '27911110000')
+  assert.deepEqual(await contadores(), [2, 2])
+  assert.equal((await listarConversasVendas(db)).find((c) => c.telefone === '27911110000').marcada_nao_lida, true)
+  for (const telefone of ['27911110000', '27922220000']) {
+    await marcarLidaVendas(db, telefone)
+    await marcarLida(db, telefone)
+  }
+  assert.deepEqual(await contadores(), [0, 0])
 })

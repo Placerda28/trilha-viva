@@ -22,6 +22,8 @@ import { executarRodada } from '../../workers/recuperacao-carrinho/index.js'
 import {
   acaoDeEstadoValida,
   consultarConversas,
+  marcarLida,
+  marcarNaoLida,
   explicarErroMeta,
   midiaDaMensagemGuardada,
   responderComAnexo,
@@ -78,6 +80,7 @@ function banco() {
     '0017_leads',
     '0023_leads_robo',
     '0026_whatsapp_mensagens_status',
+    '0036_whatsapp_mensagens_lida',
   ]) {
     b.exec(readFileSync(`migrations/${arquivo}.sql`, 'utf8'))
   }
@@ -495,6 +498,30 @@ test('gestão: conversas com janela de 24 h, totais e custo estimado', async () 
   assert.equal(conversas[0].mensagens[0].texto, 'oi')
   const t = await totaisWhatsapp(db)
   assert.deepEqual(t, { enviados: 1, pessoas: 1, entregues: 1, lidos: 1, falharam: 0, recuperados: 0, retomadas: 0, custo_estimado_centavos: 32 })
+})
+
+test('gestão: abrir a conversa zera as não lidas só dela; mensagem nova volta a contar', async () => {
+  const b = banco()
+  b.exec(`
+    INSERT INTO whatsapp_mensagens (wa_msg_id, telefone, direcao, texto, criado_em)
+      VALUES ('a', '27911110000', 'entrada', 'oi', datetime('now', '-2 hours')),
+             ('b', '27922220000', 'entrada', 'oi', datetime('now', '-3 hours'));
+  `)
+  const db = new D1Local(b)
+  const naoLidas = async () => Object.fromEntries((await consultarConversas(db)).map((c) => [c.telefone, c.nao_lidas]))
+  await marcarLida(db, '27911110000')
+  assert.deepEqual(await naoLidas(), { 27911110000: 0, 27922220000: 1 })
+  b.exec("INSERT INTO whatsapp_mensagens (wa_msg_id, telefone, direcao, texto) VALUES ('c', '27911110000', 'entrada', 'voltei')")
+  assert.deepEqual(await naoLidas(), { 27911110000: 1, 27922220000: 1 })
+
+  // Marcar como não lida vale mesmo já respondida, e abrir de novo limpa.
+  const marcadas = async () => (await consultarConversas(db)).filter((c) => c.marcada_nao_lida).map((c) => c.telefone)
+  await marcarLida(db, '27911110000')
+  b.exec("INSERT INTO whatsapp_mensagens (wa_msg_id, telefone, direcao, texto) VALUES ('d', '27911110000', 'saida', 'ok')")
+  await marcarNaoLida(db, '27911110000')
+  assert.deepEqual(await marcadas(), ['27911110000'])
+  await marcarLida(db, '27911110000')
+  assert.deepEqual(await marcadas(), [])
 })
 
 test('gestão: responder só dentro da janela; fora dela recusa sem chamar a Meta', async () => {

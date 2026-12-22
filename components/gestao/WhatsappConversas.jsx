@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useGestao } from './useGestao'
+import { recarregarAvisos } from './useAvisos'
 import { Aviso, Esqueleto, Vazio } from './Estados'
 import { moeda, numero } from './formato'
 import SequenciaWhatsapp from './SequenciaWhatsapp'
@@ -10,7 +11,7 @@ import { InterruptorIa } from './WhatsappSugestao'
 import { EstadoWhatsapp, Total, porcentagem } from './WhatsappEstado'
 import Conversas from './WhatsappConversasPainel'
 import { RoboVendas, SequenciasVendas } from './WhatsappVendasAbas'
-import { PRECO, aguardandoVoce, celular } from './whatsappUtil'
+import { PRECO, celular, naoLida } from './whatsappUtil'
 
 // Sub-aba WhatsApp da Recuperação, em três partes: Conversas (lista e
 // conversa aberta, como no WhatsApp), Sequências (em que ponto está cada
@@ -103,10 +104,13 @@ export default function WhatsappConversas({ fonte = 'suporte' }) {
   const { dados, erro, carregando } = useGestao(vendas ? '/api/gestao/whatsapp-vendas' : '/api/gestao/whatsapp', tentativa)
   const t = dados?.totais
   const recarregar = () => setTentativa((n) => n + 1)
-  async function marcarLida(telefone) {
-    const res = await fetch('/api/gestao/whatsapp-vendas', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ telefone, acao: 'marcar_lida' }) }).catch(() => null)
-    if (res?.ok) recarregar()
+  async function marcar(telefone, acao) {
+    const res = await fetch(vendas ? '/api/gestao/whatsapp-vendas' : '/api/gestao/whatsapp', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ telefone, acao }) }).catch(() => null)
+    if (!res?.ok) return false
+    recarregar()
+    recarregarAvisos()
+    return true
   }
 
   // Mensagens novas chegam sozinhas: recarrega a cada 30 s com a aba à vista.
@@ -119,7 +123,7 @@ export default function WhatsappConversas({ fonte = 'suporte' }) {
   }, [parte])
 
   const contagem = {
-    conversas: dados ? (dados.conversas || []).filter(aguardandoVoce).length : 0,
+    conversas: dados ? (dados.conversas || []).filter(naoLida).length : 0,
   }
 
   return (
@@ -198,7 +202,7 @@ export default function WhatsappConversas({ fonte = 'suporte' }) {
               />
             ) : (
               <Conversas conversas={dados.conversas} configurado={vendas ? dados.estado.pronto : dados.configurado}
-                fonte={fonte} onEnviado={recarregar} onAbrir={vendas ? marcarLida : undefined} />
+                fonte={fonte} onEnviado={recarregar} onMarcar={marcar} />
             ))}
 
           {parte === 'sequencias' && vendas && <SequenciasVendas sequencias={dados.sequencias || []} />}

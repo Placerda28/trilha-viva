@@ -22,7 +22,7 @@ export function avisosDaApi(d, agora) {
     lista.push({
       id: 'whatsapp',
       icone: 'whatsapp',
-      texto: plural(d.whatsapp_esperando, 'conversa esperando resposta', 'conversas esperando resposta') + ' no WhatsApp',
+      texto: plural(d.whatsapp_esperando, 'conversa não lida', 'conversas não lidas') + ' no WhatsApp',
       acao: 'Ver conversas',
       href: '/gestao/recuperacao/whatsapp',
     })

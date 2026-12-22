@@ -3,7 +3,7 @@ import { getDB, getEnv } from '@/lib/d1'
 import { mesmaOrigem } from '@/lib/origem'
 import { cabecalhosPrivados, naoEncontrado, soAdmin } from '@/lib/gestao/permissao'
 import { gravarRegistro } from '@/lib/gestao/registro'
-import { gravarSaidaVendas, listarConversasVendas, marcarLidaVendas, totaisVendas } from '@/lib/gestao/whatsapp-vendas'
+import { gravarSaidaVendas, listarConversasVendas, marcarLidaVendas, marcarNaoLidaVendas, totaisVendas } from '@/lib/gestao/whatsapp-vendas'
 import { consultarSequenciasVendas, lerRodadaWapi } from '@/lib/gestao/whatsapp-vendas-robo'
 import { lerEstadoWhatsapp } from '@/lib/gestao/whatsapp'
 import { configuracaoWapi, enviarTextoWapi, estadoWapi } from '@/lib/whatsapp-wapi'
@@ -40,17 +40,23 @@ const get = async () => {
   })
 }
 
-// POST { telefone, texto }: responde pelo número de vendas.
+const LEITURA = {
+  marcar_lida: { marcar: marcarLidaVendas, acao: 'whatsapp_vendas_marcar_lida' },
+  marcar_nao_lida: { marcar: marcarNaoLidaVendas, acao: 'whatsapp_vendas_marcar_nao_lida' },
+}
+
+// POST { telefone, texto }: responde pelo número de vendas. Com `acao`, marca a conversa como lida ou não lida.
 const post = async (req, admin) => {
   if (!mesmaOrigem(req)) return json({ ok: false, erro: 'Pedido recusado.' }, 403)
   const corpo = await req.json().catch(() => ({}))
   const telefone = telefoneValido(corpo?.telefone)
-  if (corpo?.acao === 'marcar_lida') {
+  const leitura = LEITURA[corpo?.acao]
+  if (leitura) {
     if (!telefone) return json({ ok: false, erro: 'Conversa inválida.' }, 400)
     const db = getDB()
     if (!db) return json({ ok: false, erro: 'Banco indisponível no momento.' }, 503)
-    await marcarLidaVendas(db, telefone)
-    await gravarRegistro(db, { quem: admin.cliente.email, acao: 'whatsapp_vendas_marcar_lida', alvo: telefone })
+    await leitura.marcar(db, telefone)
+    await gravarRegistro(db, { quem: admin.cliente.email, acao: leitura.acao, alvo: telefone })
     return json({ ok: true })
   }
   const texto = String(corpo?.texto || '').trim()
