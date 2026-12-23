@@ -21,6 +21,7 @@ const moduloHeaders = 'data:text/javascript,' + encodeURIComponent(`
 `)
 const moduloD1 = 'data:text/javascript,' + encodeURIComponent(`
   export function getDB() { return null }
+  export function getEnv() { return {} }
   export async function umaLinha(db, sql, ...valores) {
     if (!db) return null
     return (await db.prepare(sql).bind(...valores).first()) || null

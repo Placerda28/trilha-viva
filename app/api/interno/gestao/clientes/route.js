@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
-import { getDB } from '@/lib/d1'
+import { getDB, getEnv } from '@/lib/d1'
+import { comprasAcervoPalco } from '@/lib/acervo-palco'
 import { consultarClientes, clienteDaLinha, filtroClientesValido } from '@/lib/gestao/clientes'
 import { preencherFormas } from '@/lib/gestao/forma'
 import { cabecalhosPrivados, naoEncontrado, soAdmin } from '@/lib/gestao/permissao'
@@ -22,6 +23,7 @@ const get = async (req) => {
     pagina: url.searchParams.get('pagina'),
     filtro: url.searchParams.get('filtro'),
     mostrarTestes: url.searchParams.get('testes') === '1',
+    doPalco: await comprasAcervoPalco(getEnv().PALCO_DB),
   })
   await preencherFormas(resultado.linhas)
 

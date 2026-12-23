@@ -14,6 +14,7 @@ const falsos = {
   'next/headers': modulo('export async function cookies() { return { get() { return null } } }'),
   '@/lib/d1': modulo(`
     export function getDB() { return globalThis.__db || null }
+    export function getEnv() { return {} }
     export async function umaLinha(db, sql, ...v) { return db ? (await db.prepare(sql).bind(...v).first()) || null : null }
     export async function executar(db, sql, ...v) { return db ? db.prepare(sql).bind(...v).run() : null }
   `),

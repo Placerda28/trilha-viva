@@ -10,6 +10,7 @@ const falsos = {
   'next/server': 'export const NextResponse = Response',
   'next/headers': 'export function cookies() {}',
   '@/lib/d1': `export function getDB() { return globalThis.__leadDb }
+    export function getEnv() { return {} }
     export async function umaLinha(db, sql, ...v) { return db.prepare(sql).bind(...v).first() }
     export async function executar(db, sql, ...v) { return db.prepare(sql).bind(...v).run() }`,
   '@/lib/mercadopago': `

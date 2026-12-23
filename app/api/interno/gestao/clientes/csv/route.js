@@ -1,4 +1,5 @@
-import { getDB } from '@/lib/d1'
+import { getDB, getEnv } from '@/lib/d1'
+import { comprasAcervoPalco } from '@/lib/acervo-palco'
 import { consultarClientesCsv } from '@/lib/gestao/clientes'
 import {
   CABECALHO_CLIENTES_COM_WHATSAPP,
@@ -21,7 +22,7 @@ const get = async (req, admin) => {
     )
   }
   const url = new URL(req.url)
-  const linhas = await consultarClientesCsv(db, url.searchParams.get('q'))
+  const linhas = await consultarClientesCsv(db, url.searchParams.get('q'), await comprasAcervoPalco(getEnv().PALCO_DB))
   if (linhas.length > 5000) return Response.json({ ok: false, erro: 'A planilha tem mais de 5000 linhas. Escolha um filtro menor.' }, { status: 400, headers: cabecalhosPrivados })
   const recusa = await registrarExportacao(db, admin, 'clientes', { busca: url.searchParams.get('q') || '', linhas: linhas.length })
   if (recusa) return recusa

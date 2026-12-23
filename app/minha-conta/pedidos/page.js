@@ -1,4 +1,5 @@
-import { getDB } from '@/lib/d1'
+import { getDB, getEnv } from '@/lib/d1'
+import { comprasAcervoPalco } from '@/lib/acervo-palco'
 import { exigirCliente } from '@/lib/conta-pagina'
 import { pedidosDoCliente } from '@/lib/conta-pedidos'
 import PedidosConta from '@/components/conta/PedidosConta'
@@ -19,7 +20,7 @@ export default async function PedidosPage() {
   try {
     const db = getDB()
     if (!db) throw new Error('Banco indisponível')
-    itens = await pedidosDoCliente(db, cliente.id)
+    itens = await pedidosDoCliente(db, cliente.id, await comprasAcervoPalco(getEnv().PALCO_DB, cliente.email))
   } catch {
     erro = true
   }

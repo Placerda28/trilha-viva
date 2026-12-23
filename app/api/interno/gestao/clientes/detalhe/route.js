@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { getDB } from '@/lib/d1'
+import { getDB, getEnv } from '@/lib/d1'
 import { POR_DIA } from '@/lib/cota'
 import { consultarClienteDetalhe, idClienteValido } from '@/lib/gestao/cliente-detalhe'
 import { cabecalhosPrivados, naoEncontrado, soAdmin } from '@/lib/gestao/permissao'
@@ -16,7 +16,7 @@ const get = async (req) => {
   if (!id) return erro('Informe o id do cliente.', 400)
   const db = getDB()
   if (!db) return erro('Banco indisponível no momento.', 503)
-  const detalhe = await consultarClienteDetalhe(db, id, { limiteDia: POR_DIA })
+  const detalhe = await consultarClienteDetalhe(db, id, { limiteDia: POR_DIA, palco: getEnv().PALCO_DB })
   if (!detalhe) return erro('Cliente não encontrado.', 404)
   return NextResponse.json({ ok: true, ...detalhe }, { headers: cabecalhosPrivados })
 }
